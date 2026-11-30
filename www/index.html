@@ -1626,10 +1626,24 @@ async function init(){
   });
   const tabsEl=$('tabs');
   if(!tabsEl.dataset.bound){tabsEl.dataset.bound='1';tabsEl.addEventListener('scroll',updateTabScrollHint,{passive:true});window.addEventListener('resize',updateTabScrollHint);}
+  // Bind the click surface before any network request. Previously, a failed
+  // get_state returned early and left the main click button without a handler.
+  const card=$('clickCard');
+  if(card && !card.dataset.bound){
+    card.dataset.bound='1';
+    card.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      if(!onlineReady){
+        if(!card.dataset.offlineNotice){card.dataset.offlineNotice='1';toast('Игровой сервер пока недоступен. Проверь Supabase и Edge Function game-api.','bad');}
+        return;
+      }
+      doClick(e);
+    });
+    card.addEventListener('contextmenu',e=>e.preventDefault());
+  }
   try{const r=await gameApi('get_state');state=r.state;ensureActive();onlineReady=true;}
   catch(e){renderAll();toast('Не удалось загрузить игровой профиль: '+e.message,'bad');return;}
   checkDailyReset();renderAll();
-  const card=$('clickCard');if(!card.dataset.bound){card.dataset.bound='1';card.addEventListener('pointerdown',e=>{e.preventDefault();doClick(e);});card.addEventListener('contextmenu',e=>e.preventDefault());}
   $('resetBtn').addEventListener('click',async()=>{if(!confirm('Точно сбросить весь прогресс? Это действие необратимо.'))return;try{const r=await gameApi('reset_progress');applyRemoteState(r);toast('Прогресс сброшен','bad');switchTab('game');}catch(e){toast(e.message,'bad');}});
   $('promoInput').addEventListener('keydown',e=>{if(e.key==='Enter')activatePromo();});
   setInterval(tick,15000);setTimeout(updateTabScrollHint,300);setTimeout(()=>toast('Добро пожаловать в HLTV Clicker ONLINE! 🎮','good'),600);

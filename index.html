@@ -767,8 +767,8 @@ function defaultState(){
 }
 
 function todayKey(){
-  const d = new Date();
-  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+  // Единый UTC-день совпадает с датой, которую использует серверная Edge Function.
+  return new Date().toISOString().slice(0,10);
 }
 
 /* =========================================================

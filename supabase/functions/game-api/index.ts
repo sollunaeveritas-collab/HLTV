@@ -185,6 +185,14 @@ Deno.serve(async (req) => {
   if(catalogError) return json({error:'Не удалось загрузить каталог команд: '+catalogError.message},500);
   s.customTeams=(catalogRows||[]).map((t:any)=>({id:t.id,tag:t.tag,name:t.name,rarity:t.rarity,cost:Number(t.cost),click:Number(t.click),auto:Number(t.auto)}));
   s.adminUnlocked=isAdmin;
+  const [{data:customAchievementRows,error:caError},{data:customQuestRows,error:cqError}]=await Promise.all([
+    db.from('game_admin_achievements').select('id,title,description,field,goal,reward,is_active').eq('is_active',true).order('id'),
+    db.from('game_admin_quests').select('id,title,description,field,goal,reward,is_active').eq('is_active',true).order('id')
+  ]);
+  if(caError||cqError) return json({error:'Не удалось загрузить достижения и задания: '+(caError?.message||cqError?.message)},500);
+  const customAchievements=(customAchievementRows||[]).map((a:any)=>({...a,goal:Number(a.goal),reward:Number(a.reward)}));
+  const customQuests=(customQuestRows||[]).map((q:any)=>({...q,goal:Number(q.goal),reward:Number(q.reward)}));
+  s.customAchievementClaims=s.customAchievementClaims||{}; s.customQuestClaims=s.customQuestClaims||{};
   const offlineGain=accrue(s);
   let message=''; let transaction:any=null;
   const team=(id:string)=>allTeams(s).find((t:any)=>t.id===id);
@@ -219,11 +227,17 @@ Deno.serve(async (req) => {
   }
   else if(action==='select_team') { const id=String(body.id||''); if(!s.teams[id]||!team(id)) return json({error:'Команда не принадлежит игроку'},400); s.active=id; }
   else if(action==='claim_quest') {
-    const id=String(body.id||''); const q=QUESTS.find(x=>x.id===id); if(!q) return json({error:'Задание не найдено'},404);
-    if(s.claimed[id]) return json({error:'Награда уже получена'},409);
+    const id=String(body.id||'');
+    const customId=id.startsWith('custom_')?Number(id.slice(7)):null;
+    const q=customId!==null?customQuests.find((x:any)=>x.id===customId):QUESTS.find(x=>x.id===id);
+    if(!q) return json({error:'Задание не найдено'},404);
+    const claimKey=customId!==null?'custom_'+customId:id;
+    if(s.claimed[claimKey]||s.customQuestClaims[claimKey]) return json({error:'Награда уже получена'},409);
     if(Number(s.daily[q.field]||0)<q.goal) return json({error:'Задание ещё не выполнено'},400);
-    const reward=Math.floor(q.reward*(1+s.lifetimeEarned/150000)); s.claimed[id]=true; s.coins+=reward; s.lifetimeEarned+=reward;
-    transaction={type:'quest_reward',amount:reward,details:{quest_id:id}}; message='Награда получена: +'+reward+' монет';
+    const reward=Math.floor(q.reward*(1+s.lifetimeEarned/150000));
+    if(customId!==null)s.customQuestClaims[claimKey]=s.dailyDate; else s.claimed[id]=true;
+    s.coins+=reward; s.lifetimeEarned+=reward;
+    transaction={type:'quest_reward',amount:reward,details:{quest_id:claimKey}}; message='Награда получена: +'+reward+' монет';
   }
   else if(action==='activate_promo') {
     const code=String(body.code||'').trim().toLowerCase();
@@ -233,8 +247,9 @@ Deno.serve(async (req) => {
       if(promoError) return json({error:promoError.message},500);
       if(customPromo?.is_active && (!customPromo.activation_limit || customPromo.activations<customPromo.activation_limit)) {
         p={type:'coins',value:Number(customPromo.reward),label:`${customPromo.reward} монет`,custom:true};
-        const {error:incError}=await db.from('game_admin_promos').update({activations:customPromo.activations+1}).eq('code',code);
-        if(incError) return json({error:incError.message},500);
+        const {data:redeemed,error:redeemError}=await db.rpc('hltv_redeem_promo',{p_code:code,p_user_id:user.id});
+        if(redeemError) return json({error:redeemError.message},500);
+        if(!redeemed?.ok) return json({error:redeemed?.error||'Промокод уже использован или лимит исчерпан'},409);
       }
     }
     if(!p) return json({error:'Промокод не найден, отключён или закончились активации'},404);
@@ -279,6 +294,17 @@ Deno.serve(async (req) => {
   // Проверяем достижения после любого серверного действия, включая офлайн-доход
   // и административное начисление. Флаг в состоянии защищает от повторной награды.
   const newlyEarned=grantAchievements(s);
+  const newlyEarnedCustom:any[]=[];
+  for(const a of customAchievements){
+    const key=String(a.id);
+    const current=Number(a.field==='clicks'?s.lifetimeClicks:a.field==='earned'?s.lifetimeEarned:s.daily?.[a.field]||0);
+    if(!s.customAchievementClaims[key] && current>=a.goal){
+      s.customAchievementClaims[key]=true;
+      const reward=Math.max(0,Number(a.reward)||0);
+      if(reward){s.coins+=reward;s.lifetimeEarned+=reward;}
+      newlyEarnedCustom.push({id:a.id,title:a.title,reward});
+    }
+  }
   delete s._lastAction;
   s.lastSeen=Date.now();
   // Optimistic concurrency: never overwrite a newer state from another device/request.
@@ -290,6 +316,7 @@ Deno.serve(async (req) => {
   if(transaction) { const {error:txError}=await addTransaction(db,user.id,transaction.type,transaction.amount,transaction.details); if(txError) console.error('transaction log error',txError.message); }
   if(offlineGain>0) { const {error:txError}=await addTransaction(db,user.id,'offline_income',offlineGain,{capped_hours:8}); if(txError) console.error('offline transaction log error',txError.message); }
   for(const a of newlyEarned) { const {error:txError}=await addTransaction(db,user.id,'achievement_reward',a.reward,{achievement_id:a.id}); if(txError) console.error('achievement transaction log error',txError.message); }
+  for(const a of newlyEarnedCustom) { const {error:txError}=await addTransaction(db,user.id,'custom_achievement_reward',a.reward,{achievement_id:a.id,title:a.title}); if(txError) console.error('custom achievement transaction log error',txError.message); }
   let leaderboard:any[]=[];
   if(action==='get_state') {
     const {data:top}=await db.from('game_states').select('user_id,state').order('updated_at',{ascending:false}).limit(100);
@@ -298,5 +325,7 @@ Deno.serve(async (req) => {
     const nm=new Map((pn||[]).map((x:any)=>[x.id,x.nickname]));
     leaderboard=(top||[]).map((x:any)=>({nickname:nm.get(x.user_id)||'Игрок',coins:Number(x.state?.coins)||0})).sort((a:any,b:any)=>b.coins-a.coins).slice(0,10);
   }
-  return json({state:s,message,admin:isAdmin,earnedAchievements:newlyEarned,leaderboard,customAchievements,customQuests});
+  const achievementProgress=customAchievements.map((a:any)=>({ ...a, progress:Number(a.field==='clicks'?s.lifetimeClicks:a.field==='earned'?s.lifetimeEarned:s.daily[a.field]||0), unlocked:!!s.customAchievementClaims[String(a.id)] }));
+  const questProgress=customQuests.map((q:any)=>({ ...q, progress:Number(s.daily[q.field]||0), claimed:s.customQuestClaims['custom_'+q.id]===s.dailyDate }));
+  return json({state:s,message,admin:isAdmin,earnedAchievements:[...newlyEarned,...newlyEarnedCustom],leaderboard,customAchievements:achievementProgress,customQuests:questProgress});
 });

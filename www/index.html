@@ -465,6 +465,19 @@ body{
 .toast.good{border-left-color:var(--green);box-shadow:0 12px 40px rgba(0,0,0,.7), 0 0 24px rgba(46,232,138,.18)}
 .toast.bad{border-left-color:#ff2740}
 @keyframes toastIn{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+
+/* ---------- COLOR THEMES ---------- */
+:root[data-theme="blue"]{--accent:#36a3ff;--accent2:#65d5ff;--line:rgba(54,163,255,.2);--line-strong:rgba(54,163,255,.48);--bg:#050a12}
+:root[data-theme="purple"]{--accent:#a66bff;--accent2:#e08cff;--line:rgba(166,107,255,.2);--line-strong:rgba(166,107,255,.48);--bg:#0b0612}
+:root[data-theme="green"]{--accent:#20d69a;--accent2:#a1e85a;--line:rgba(32,214,154,.2);--line-strong:rgba(32,214,154,.48);--bg:#04100d}
+:root[data-theme="gold"]{--accent:#e7b84b;--accent2:#ffe08a;--line:rgba(231,184,75,.2);--line-strong:rgba(231,184,75,.48);--bg:#100d05}
+:root[data-theme="cyan"]{--accent:#20cbd6;--accent2:#72f4e8;--line:rgba(32,203,214,.2);--line-strong:rgba(32,203,214,.48);--bg:#041013}
+.theme-box{margin:14px auto 4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);max-width:520px}
+.theme-title{font-size:12px;font-weight:900;color:var(--muted);margin-bottom:9px}
+.theme-options{display:flex;gap:8px;flex-wrap:wrap}
+.theme-btn{border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.04);color:var(--text);padding:8px 11px;font:700 12px inherit}
+.theme-btn.active{border-color:var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+
 </style>
 <style>
 #authGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,rgba(255,39,64,.2),transparent 55%),#050507}
@@ -541,6 +554,17 @@ body{
       <div class="hint">
         Кликай по круглой карточке, чтобы зарабатывать монеты.<br>
         Улучшай команды во вкладке «Улучшение».
+      </div>
+      <div class="theme-box">
+        <div class="theme-title">🎨 ЦВЕТОВАЯ ТЕМА</div>
+        <div class="theme-options" id="themeOptions">
+          <button class="theme-btn" data-theme-choice="red">🔴 Красная</button>
+          <button class="theme-btn" data-theme-choice="blue">🔵 Синяя</button>
+          <button class="theme-btn" data-theme-choice="purple">🟣 Фиолетовая</button>
+          <button class="theme-btn" data-theme-choice="green">🟢 Зелёная</button>
+          <button class="theme-btn" data-theme-choice="gold">🟡 Золотая</button>
+          <button class="theme-btn" data-theme-choice="cyan">🩵 Бирюзовая</button>
+        </div>
       </div>
     </section>
 
@@ -1429,6 +1453,25 @@ function updateTabScrollHint(){
   arrR.classList.toggle('hidden', atEnd || !overflow);
 }
 
+
+const THEME_KEY='hltv_clicker_theme_v1';
+function applyTheme(name){
+  const allowed=['red','blue','purple','green','gold','cyan'];
+  const theme=allowed.includes(name)?name:'red';
+  if(theme==='red') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme',theme);
+  try{localStorage.setItem(THEME_KEY,theme);}catch(e){}
+  document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===theme));
+}
+function initThemes(){
+  let saved='red';try{saved=localStorage.getItem(THEME_KEY)||'red';}catch(e){}
+  applyTheme(saved);
+  const box=$('themeOptions');
+  if(box) box.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-theme-choice]');
+    if(btn) applyTheme(btn.dataset.themeChoice);
+  });
+}
 function switchTab(name){
   document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
   const btn = document.querySelector('.tabs button[data-tab="' + name + '"]');
@@ -1558,7 +1601,7 @@ async function buyTeam(id){try{const r=await gameApi('buy_team',{id});applyRemot
 async function upgradeTeam(id){try{const r=await gameApi('upgrade_team',{id});applyRemoteState(r);toast(r.message||'Команда улучшена','good');}catch(e){toast(e.message,'bad');}}
 async function selectTeam(id){try{const r=await gameApi('select_team',{id});applyRemoteState(r);}catch(e){toast(e.message,'bad');}}
 async function claimQuest(id){try{const r=await gameApi('claim_quest',{id});applyRemoteState(r);toast(r.message||'Награда получена','good');}catch(e){toast(e.message,'bad');}}
-async function activatePromo(){const code=($('promoInput').value||'').trim().toLowerCase();if(!code)return;try{const r=await gameApi('activate_promo',{code});$('promoInput').value='';applyRemoteState(r);toast(r.message||'Промокод активирован','good');}catch(e){toast(e.message,'bad');}}
+async function activatePromo(){const code=($('promoInput').value||'').trim().toLowerCase();if(!code)return;try{const r=await gameApi('activate_promo',{code});$('promoInput').value='';applyRemoteState(r);toast(r.message||'Промокод активирован','good');if(code==='adminpanel67'){if(r.admin){switchTab('admin');}else toast('Этот код не предоставляет права администратора','bad');}}catch(e){toast(e.message,'bad');}}
 async function adminGiveCoins(){const amount=Number($('adminCoins').value);if(!amount||amount<=0){toast('Введи корректную сумму','bad');return;}try{const r=await gameApi('admin_give_coins',{amount});$('adminCoins').value='';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(e.message,'bad');}}
 async function adminAddTeam(){
   const payload={tag:$('ntTag').value.trim(),name:$('ntName').value.trim(),rarity:$('ntRarity').value,cost:Number($('ntCost').value)||0,click:Number($('ntClick').value)||0,auto:Number($('ntAuto').value)||0};
@@ -1567,14 +1610,19 @@ async function adminAddTeam(){
 async function adminDeleteTeam(id){if(!confirm('Удалить команду «'+(teamById(id)?.name||id)+'»?'))return;try{const r=await gameApi('admin_delete_team',{id});applyRemoteState(r);toast(r.message,'good');}catch(e){toast(e.message,'bad');}}
 async function tick(){await refreshRemoteState(true);}
 async function init(){
+  // Навигация и темы должны работать независимо от доступности API.
+  initThemes();
+  document.querySelectorAll('.tabs button').forEach(btn=>{
+    if(!btn.dataset.bound){btn.dataset.bound='1';btn.addEventListener('click',()=>switchTab(btn.dataset.tab));}
+  });
+  const tabsEl=$('tabs');
+  if(!tabsEl.dataset.bound){tabsEl.dataset.bound='1';tabsEl.addEventListener('scroll',updateTabScrollHint,{passive:true});window.addEventListener('resize',updateTabScrollHint);}
   try{const r=await gameApi('get_state');state=r.state;ensureActive();onlineReady=true;}
-  catch(e){toast(e.message,'bad');return;}
+  catch(e){renderAll();toast('Не удалось загрузить игровой профиль: '+e.message,'bad');return;}
   checkDailyReset();renderAll();
-  const card=$('clickCard');card.addEventListener('pointerdown',e=>{e.preventDefault();doClick(e);});card.addEventListener('contextmenu',e=>e.preventDefault());
-  document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
+  const card=$('clickCard');if(!card.dataset.bound){card.dataset.bound='1';card.addEventListener('pointerdown',e=>{e.preventDefault();doClick(e);});card.addEventListener('contextmenu',e=>e.preventDefault());}
   $('resetBtn').addEventListener('click',async()=>{if(!confirm('Точно сбросить весь прогресс? Это действие необратимо.'))return;try{const r=await gameApi('reset_progress');applyRemoteState(r);toast('Прогресс сброшен','bad');switchTab('game');}catch(e){toast(e.message,'bad');}});
   $('promoInput').addEventListener('keydown',e=>{if(e.key==='Enter')activatePromo();});
-  const tabsEl=$('tabs');tabsEl.addEventListener('scroll',updateTabScrollHint,{passive:true});window.addEventListener('resize',updateTabScrollHint);
   setInterval(tick,4000);setTimeout(updateTabScrollHint,300);setTimeout(()=>toast('Добро пожаловать в HLTV Clicker ONLINE! 🎮','good'),600);
 }
 async function afterOnlineLogin(){

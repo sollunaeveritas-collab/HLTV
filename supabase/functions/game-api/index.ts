@@ -89,11 +89,15 @@ function activeTeam(s:any) { return allTeams(s).find((t:any)=>t.id===s.active&&s
 function upgradeCost(s:any,t:any) { return Math.ceil(Math.max(60,t.cost*0.35)*Math.pow(1.55,(s.teams[t.id].level||1)-1)); }
 function dailyReset(s:any) { if(s.dailyDate!==today()) { s.dailyDate=today(); s.daily={clicks:0,earned:0,upgrades:0,buys:0}; s.claimed={}; } }
 function accrue(s:any) {
+  // Сначала обновляем суточный счётчик: офлайн-доход после смены даты
+  // должен попадать в новый день, а не теряться при сбросе.
+  dailyReset(s);
   const now=Date.now(); const last=Number(s.lastAccruedAt)||now;
   const seconds=Math.max(0,Math.min((now-last)/1000,8*3600));
   const gain=autoIncome(s)*seconds;
   if(gain>0) { s.coins+=gain; s.lifetimeEarned+=gain; s.daily.earned+=gain; }
-  s.lastAccruedAt=now; s.lastSeen=now; dailyReset(s);
+  s.lastAccruedAt=now; s.lastSeen=now;
+  return gain;
 }
 function grantAchievements(s:any) {
   const earned=[];
@@ -127,15 +131,19 @@ Deno.serve(async (req) => {
   let body:any={};
   try { body=await req.json(); } catch { return json({error:'Invalid JSON'},400); }
   const action=String(body.action||'');
-  const {data:row,error:stateError}=await db.from('game_states').select('state').eq('user_id',user.id).maybeSingle();
+  const {data:row,error:stateError}=await db.from('game_states').select('state,updated_at').eq('user_id',user.id).maybeSingle();
   if(stateError) return json({error:stateError.message},500);
   let s:any=row?.state||defaultState();
   s=Object.assign(defaultState(),s);
   s.daily=Object.assign({clicks:0,earned:0,upgrades:0,buys:0},s.daily||{});
   s.teams=s.teams||{bubal:{level:1}}; s.customTeams=Array.isArray(s.customTeams)?s.customTeams:[]; s.deletedTeams=Array.isArray(s.deletedTeams)?s.deletedTeams:[];
   s.usedPromos=s.usedPromos||{}; s.claimed=s.claimed||{}; s.achievements=s.achievements||{};
+  // Custom teams are a shared server catalog, not a private copy in the admin's save.
+  const {data:catalogRows,error:catalogError}=await db.from('game_catalog_teams').select('id,tag,name,rarity,cost,click,auto').eq('is_active',true).order('created_at',{ascending:true});
+  if(catalogError) return json({error:'Не удалось загрузить каталог команд: '+catalogError.message},500);
+  s.customTeams=(catalogRows||[]).map((t:any)=>({id:t.id,tag:t.tag,name:t.name,rarity:t.rarity,cost:Number(t.cost),click:Number(t.click),auto:Number(t.auto)}));
   s.adminUnlocked=isAdmin;
-  accrue(s);
+  const offlineGain=accrue(s);
   let message=''; let transaction:any=null;
   const team=(id:string)=>allTeams(s).find((t:any)=>t.id===id);
   if(action==='get_state') { /* state accrued above */ }
@@ -147,9 +155,8 @@ Deno.serve(async (req) => {
     const t=activeTeam(s); if(!t) return json({error:'Нет активной команды'},400);
     const gain=t.click*mult(s,t)*accepted;
     s.coins+=gain; s.lifetimeEarned+=gain; s.daily.earned+=gain; s.lifetimeClicks+=accepted; s.daily.clicks+=accepted; s.lastClickAt=now;
-    const earned=grantAchievements(s);
     message=accepted<count?'Часть кликов ограничена сервером.':'';
-    s._lastAction={accepted,gain,earned};
+    transaction={type:'click',amount:gain,details:{accepted_clicks:accepted}};
   }
   else if(action==='buy_team') {
     const id=String(body.id||''); const t=team(id);
@@ -158,7 +165,7 @@ Deno.serve(async (req) => {
     if(s.coins<t.cost) return json({error:'Недостаточно монет'},400);
     s.coins-=t.cost; s.teams[id]={level:1}; s.daily.buys++; s.active=id;
     transaction={type:'buy_team',amount:-t.cost,details:{team_id:id,team_name:t.name}};
-    grantAchievements(s); message='Подписана команда: '+t.name;
+    message='Подписана команда: '+t.name;
   }
   else if(action==='upgrade_team') {
     const id=String(body.id||''); const t=team(id);
@@ -166,7 +173,7 @@ Deno.serve(async (req) => {
     const cost=upgradeCost(s,t); if(s.coins<cost) return json({error:'Недостаточно монет'},400);
     s.coins-=cost; s.teams[id].level++; s.daily.upgrades++;
     transaction={type:'upgrade_team',amount:-cost,details:{team_id:id,level:s.teams[id].level}};
-    grantAchievements(s); message=t.name+' → уровень '+s.teams[id].level;
+    message=t.name+' → уровень '+s.teams[id].level;
   }
   else if(action==='select_team') { const id=String(body.id||''); if(!s.teams[id]||!team(id)) return json({error:'Команда не принадлежит игроку'},400); s.active=id; }
   else if(action==='claim_quest') {
@@ -174,7 +181,7 @@ Deno.serve(async (req) => {
     if(s.claimed[id]) return json({error:'Награда уже получена'},409);
     if(Number(s.daily[q.field]||0)<q.goal) return json({error:'Задание ещё не выполнено'},400);
     const reward=Math.floor(q.reward*(1+s.lifetimeEarned/150000)); s.claimed[id]=true; s.coins+=reward; s.lifetimeEarned+=reward;
-    transaction={type:'quest_reward',amount:reward,details:{quest_id:id}}; grantAchievements(s); message='Награда получена: +'+reward+' монет';
+    transaction={type:'quest_reward',amount:reward,details:{quest_id:id}}; message='Награда получена: +'+reward+' монет';
   }
   else if(action==='activate_promo') {
     const code=String(body.code||'').trim().toLowerCase(); const p=PROMOS[code];
@@ -187,7 +194,6 @@ Deno.serve(async (req) => {
       if(available.length) { const t=available[Math.floor(Math.random()*available.length)]; s.teams[t.id]={level:1}; s.active=t.id; message='Получена команда: '+t.name; transaction={type:'promo_team',amount:0,details:{code,team_id:t.id}}; }
       else { const reward=p.rarity==='epic'?5000000:50000000; s.coins+=reward; s.lifetimeEarned+=reward; message='Все команды этой редкости собраны. Начислено '+reward+' монет'; transaction={type:'promo',amount:reward,details:{code}}; }
     } else if(p.type==='admin') { message=isAdmin?'Админ-доступ уже активен.':'Этот старый код больше не выдаёт права администратора.'; }
-    grantAchievements(s);
   }
   else if(action==='admin_give_coins') {
     if(!isAdmin) return json({error:'Недостаточно прав'},403);
@@ -200,22 +206,37 @@ Deno.serve(async (req) => {
     const cost=Math.max(0,Number(body.cost)||0), click=Math.max(0,Number(body.click)||0), auto=Math.max(0,Number(body.auto)||0);
     if(!tag||!name||!['common','rare','epic','legendary','mythic'].includes(rarity)||(!click&&!auto)||cost>1e15||click>1e15||auto>1e15) return json({error:'Проверь данные команды'},400);
     const id='custom_'+crypto.randomUUID().replaceAll('-','').slice(0,20);
-    s.customTeams.push({id,tag,name,rarity,cost,click,auto}); message='Команда добавлена: '+name;
+    const {error:insertError}=await db.from('game_catalog_teams').insert({id,tag,name,rarity,cost,click,auto,created_by:user.id});
+    if(insertError) return json({error:'Не удалось добавить команду: '+insertError.message},500);
+    s.customTeams.push({id,tag,name,rarity,cost,click,auto}); message='Команда добавлена для всех игроков: '+name;
   }
   else if(action==='admin_delete_team') {
     if(!isAdmin) return json({error:'Недостаточно прав'},403);
     const id=String(body.id||''); if(allTeams(s).length<=1) return json({error:'Нельзя удалить последнюю команду'},400);
     if(!team(id)) return json({error:'Команда не найдена'},404);
-    if(s.customTeams.some((x:any)=>x.id===id)) s.customTeams=s.customTeams.filter((x:any)=>x.id!==id); else if(!s.deletedTeams.includes(id)) s.deletedTeams.push(id);
+    if(s.customTeams.some((x:any)=>x.id===id)) {
+      const {error:deleteError}=await db.from('game_catalog_teams').update({is_active:false,updated_at:new Date().toISOString()}).eq('id',id);
+      if(deleteError) return json({error:'Не удалось отключить команду: '+deleteError.message},500);
+      s.customTeams=s.customTeams.filter((x:any)=>x.id!==id);
+    } else if(!s.deletedTeams.includes(id)) s.deletedTeams.push(id);
     delete s.teams[id]; if(s.active===id) s.active=(allTeams(s).find((x:any)=>s.teams[x.id])||allTeams(s)[0]).id; message='Команда удалена';
   }
   else if(action==='reset_progress') { s=defaultState(); s.adminUnlocked=isAdmin; message='Прогресс сброшен'; }
   else return json({error:'Unknown action'},400);
 
+  // Проверяем достижения после любого серверного действия, включая офлайн-доход
+  // и административное начисление. Флаг в состоянии защищает от повторной награды.
+  const newlyEarned=grantAchievements(s);
   delete s._lastAction;
   s.lastSeen=Date.now();
-  const {error:upsertError}=await db.from('game_states').upsert({user_id:user.id,state:s,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(upsertError) return json({error:upsertError.message},500);
+  // Optimistic concurrency: never overwrite a newer state from another device/request.
+  const {data:saved,error:saveError}=await db.rpc('hltv_save_game_state',{
+    p_user_id:user.id, p_state:s, p_expected_updated_at:row?.updated_at ?? null
+  });
+  if(saveError) return json({error:'Не удалось сохранить прогресс: '+saveError.message},500);
+  if(saved!==true) return json({error:'Прогресс изменился в другом запросе. Обнови игру и повтори действие.'},409);
   if(transaction) { const {error:txError}=await addTransaction(db,user.id,transaction.type,transaction.amount,transaction.details); if(txError) console.error('transaction log error',txError.message); }
-  return json({state:s,message,admin:isAdmin});
+  if(offlineGain>0) { const {error:txError}=await addTransaction(db,user.id,'offline_income',offlineGain,{capped_hours:8}); if(txError) console.error('offline transaction log error',txError.message); }
+  for(const a of newlyEarned) { const {error:txError}=await addTransaction(db,user.id,'achievement_reward',a.reward,{achievement_id:a.id}); if(txError) console.error('achievement transaction log error',txError.message); }
+  return json({state:s,message,admin:isAdmin,earnedAchievements:newlyEarned});
 });

@@ -131,6 +131,48 @@ Deno.serve(async (req) => {
   let body:any={};
   try { body=await req.json(); } catch { return json({error:'Invalid JSON'},400); }
   const action=String(body.action||'');
+  if(action==='leaderboard') {
+    const {data:states,error}=await db.from('game_states').select('user_id,state').order('updated_at',{ascending:false}).limit(500);
+    if(error) return json({error:error.message},500);
+    const ids=(states||[]).map((x:any)=>x.user_id);
+    const {data:profiles,error:pe}=await db.from('profiles').select('id,nickname').in('id',ids.length?ids:['00000000-0000-0000-0000-000000000000']);
+    if(pe) return json({error:pe.message},500);
+    const names=new Map((profiles||[]).map((x:any)=>[x.id,x.nickname]));
+    const rows=(states||[]).map((x:any)=>({nickname:names.get(x.user_id)||'Игрок',coins:Number(x.state?.coins)||0})).sort((a:any,b:any)=>b.coins-a.coins).slice(0,10);
+    return json({leaderboard:rows});
+  }
+  if(action==='admin_players') {
+    if(!isAdmin) return json({error:'Недостаточно прав'},403);
+    const {data:profiles,error:pe}=await db.from('profiles').select('id,nickname,created_at').order('created_at',{ascending:false}).limit(500);
+    if(pe) return json({error:pe.message},500);
+    const ids=(profiles||[]).map((x:any)=>x.id);
+    const {data:states,error:se}=await db.from('game_states').select('user_id,state').in('user_id',ids.length?ids:['00000000-0000-0000-0000-000000000000']);
+    if(se) return json({error:se.message},500);
+    const balances=new Map((states||[]).map((x:any)=>[x.user_id,Number(x.state?.coins)||0]));
+    return json({players:(profiles||[]).map((x:any)=>({nickname:x.nickname,coins:balances.get(x.id)||0,created_at:x.created_at}))});
+  }
+  if(action==='admin_create_promo'||action==='admin_create_achievement'||action==='admin_create_quest') {
+    if(!isAdmin) return json({error:'Недостаточно прав'},403);
+    if(action==='admin_create_promo') {
+      const code=String(body.code||'').trim().toLowerCase(), reward=Number(body.reward), limit=Math.max(0,Math.floor(Number(body.limit)||0));
+      if(!/^[a-z0-9_-]{3,32}$/.test(code)||!Number.isFinite(reward)||reward<=0) return json({error:'Проверь промокод и награду'},400);
+      const {error:e}=await db.from('game_admin_promos').insert({code,reward,activation_limit:limit});
+      if(e) return json({error:e.message},400);
+      return json({message:'Промокод создан: '+code});
+    }
+    if(action==='admin_create_achievement') {
+      const title=String(body.title||'').trim().slice(0,60),description=String(body.description||'').trim().slice(0,160),field=String(body.field||''),goal=Math.floor(Number(body.goal)),reward=Math.max(0,Number(body.reward)||0);
+      if(!title||!description||!['clicks','earned','upgrades','buys'].includes(field)||!Number.isFinite(goal)||goal<1) return json({error:'Заполни название, описание и условие'},400);
+      const {error:e}=await db.from('game_admin_achievements').insert({title,description,field,goal,reward});
+      if(e) return json({error:e.message},400);
+      return json({message:'Достижение добавлено'});
+    }
+    const title=String(body.title||'').trim().slice(0,60),description=String(body.description||'').trim().slice(0,160),field=String(body.field||''),goal=Math.floor(Number(body.goal)),reward=Math.max(0,Number(body.reward)||0);
+    if(!title||!description||!['clicks','earned','upgrades','buys'].includes(field)||!Number.isFinite(goal)||goal<1) return json({error:'Проверь параметры задания'},400);
+    const {error:e}=await db.from('game_admin_quests').insert({title,description,field,goal,reward});
+    if(e) return json({error:e.message},400);
+    return json({message:'Ежедневное задание добавлено'});
+  }
   const {data:row,error:stateError}=await db.from('game_states').select('state,updated_at').eq('user_id',user.id).maybeSingle();
   if(stateError) return json({error:stateError.message},500);
   let s:any=row?.state||defaultState();
@@ -184,8 +226,18 @@ Deno.serve(async (req) => {
     transaction={type:'quest_reward',amount:reward,details:{quest_id:id}}; message='Награда получена: +'+reward+' монет';
   }
   else if(action==='activate_promo') {
-    const code=String(body.code||'').trim().toLowerCase(); const p=PROMOS[code];
-    if(!p) return json({error:'Неверный промокод'},404);
+    const code=String(body.code||'').trim().toLowerCase();
+    let p=PROMOS[code];
+    if(!p) {
+      const {data:customPromo,error:promoError}=await db.from('game_admin_promos').select('code,reward,activation_limit,activations,is_active').eq('code',code).maybeSingle();
+      if(promoError) return json({error:promoError.message},500);
+      if(customPromo?.is_active && (!customPromo.activation_limit || customPromo.activations<customPromo.activation_limit)) {
+        p={type:'coins',value:Number(customPromo.reward),label:`${customPromo.reward} монет`,custom:true};
+        const {error:incError}=await db.from('game_admin_promos').update({activations:customPromo.activations+1}).eq('code',code);
+        if(incError) return json({error:incError.message},500);
+      }
+    }
+    if(!p) return json({error:'Промокод не найден, отключён или закончились активации'},404);
     if(s.usedPromos[code]) return json({error:'Этот промокод уже использован'},409);
     s.usedPromos[code]=true;
     if(p.type==='coins') { s.coins+=p.value; s.lifetimeEarned+=p.value; transaction={type:'promo',amount:p.value,details:{code}}; message='Промокод активирован! +'+p.value+' монет'; }
@@ -238,5 +290,13 @@ Deno.serve(async (req) => {
   if(transaction) { const {error:txError}=await addTransaction(db,user.id,transaction.type,transaction.amount,transaction.details); if(txError) console.error('transaction log error',txError.message); }
   if(offlineGain>0) { const {error:txError}=await addTransaction(db,user.id,'offline_income',offlineGain,{capped_hours:8}); if(txError) console.error('offline transaction log error',txError.message); }
   for(const a of newlyEarned) { const {error:txError}=await addTransaction(db,user.id,'achievement_reward',a.reward,{achievement_id:a.id}); if(txError) console.error('achievement transaction log error',txError.message); }
-  return json({state:s,message,admin:isAdmin,earnedAchievements:newlyEarned});
+  let leaderboard:any[]=[];
+  if(action==='get_state') {
+    const {data:top}=await db.from('game_states').select('user_id,state').order('updated_at',{ascending:false}).limit(100);
+    const ids=(top||[]).map((x:any)=>x.user_id);
+    const {data:pn}=await db.from('profiles').select('id,nickname').in('id',ids.length?ids:['00000000-0000-0000-0000-000000000000']);
+    const nm=new Map((pn||[]).map((x:any)=>[x.id,x.nickname]));
+    leaderboard=(top||[]).map((x:any)=>({nickname:nm.get(x.user_id)||'Игрок',coins:Number(x.state?.coins)||0})).sort((a:any,b:any)=>b.coins-a.coins).slice(0,10);
+  }
+  return json({state:s,message,admin:isAdmin,earnedAchievements:newlyEarned,leaderboard,customAchievements,customQuests});
 });

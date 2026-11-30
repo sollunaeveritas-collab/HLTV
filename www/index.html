@@ -1634,7 +1634,13 @@ async function gameApi(action,payload={},retry=true){
   if(data?.state){state=data.state;ensureActive();}
   return data;
 }
-function applyRemoteState(data){ if(data?.state){state=data.state;ensureActive();} if(data?.customAchievements)state.customAchievements=data.customAchievements; if(data?.customQuests)state.customQuests=data.customQuests; if(data?.state||data?.customAchievements||data?.customQuests)renderAll(); }
+function applyRemoteState(data){
+  if(data?.state && typeof data.state === 'object'){ state=data.state; ensureActive(); }
+  if(!state || typeof state !== 'object') state=defaultState();
+  if(data?.customAchievements) state.customAchievements=data.customAchievements;
+  if(data?.customQuests) state.customQuests=data.customQuests;
+  if(data?.state||data?.customAchievements||data?.customQuests) renderAll();
+}
 async function refreshRemoteState(silent=true){
   if(!onlineReady||refreshBusy)return;
   refreshBusy=true;
@@ -1717,8 +1723,18 @@ async function init(){
     });
     card.addEventListener('contextmenu',e=>e.preventDefault());
   }
-  try{const r=await gameApi('get_state');state=r.state;ensureActive();onlineReady=true;}
-  catch(e){renderAll();toast('Не удалось загрузить игровой профиль: '+e.message,'bad');return;}
+  try{
+    const r=await gameApi('get_state');
+    if(!r?.state || typeof r.state !== 'object') throw new Error('Сервер не вернул игровой профиль. Проверь Edge Function game-api и миграции Supabase.');
+    state=r.state; ensureActive(); onlineReady=true;
+  } catch(e){
+    // Never let a missing server state cause a second exception while rendering.
+    // The local fallback is display-only: onlineReady stays false, so no progress is granted offline.
+    state=state && typeof state==='object' ? state : defaultState();
+    renderAll();
+    toast('Не удалось загрузить игровой профиль: '+e.message,'bad');
+    return;
+  }
   checkDailyReset();renderAll();
   $('resetBtn').addEventListener('click',async()=>{if(!confirm('Точно сбросить весь прогресс? Это действие необратимо.'))return;try{const r=await gameApi('reset_progress');applyRemoteState(r);toast('Прогресс сброшен','bad');switchTab('game');}catch(e){toast(e.message,'bad');}});
   $('promoInput').addEventListener('keydown',e=>{if(e.key==='Enter')activatePromo();});

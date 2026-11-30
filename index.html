@@ -1563,12 +1563,21 @@ const nickEmail = nick => nick.toLowerCase() + '@hltv-clicker.local';
 function authMessage(message, bad=true){ const el=document.getElementById('authError'); el.textContent=message||''; el.style.color=bad?'#ff7182':'#2ee88a'; }
 function showAuth(){document.getElementById('authGate').style.display='flex';document.getElementById('gameApp').style.display='none';}
 function showGame(){document.getElementById('authGate').style.display='none';document.getElementById('gameApp').style.display='';document.getElementById('accountBar').style.display='block';document.getElementById('accountName').textContent='Аккаунт: '+(hltvUser?.user_metadata?.nickname||'Игрок');}
-async function gameApi(action,payload={}){
+async function gameApi(action,payload={},retry=true){
   const {data:{session}}=await hltvSupabase.auth.getSession();
   if(!session) throw new Error('Сессия истекла. Войди снова.');
   const {data,error}=await hltvSupabase.functions.invoke('game-api',{body:{action,...payload}});
+  const message=data?.error||error?.message||'';
+  // A concurrent request may win the optimistic lock. Refresh authoritative state and
+  // retry once: the failed request was not committed, so the action is not duplicated.
+  if(data?.error&&String(data.error).includes('изменился в другом запросе')&&retry){
+    const fresh=await hltvSupabase.functions.invoke('game-api',{body:{action:'get_state'}});
+    if(fresh.error||fresh.data?.error) throw new Error(fresh.data?.error||fresh.error?.message||'Не удалось обновить прогресс');
+    if(fresh.data?.state){state=fresh.data.state;ensureActive();renderAll();}
+    return gameApi(action,payload,false);
+  }
   if(error) throw new Error(error.message||'Ошибка соединения с сервером');
-  if(data?.error) throw new Error(data.error);
+  if(data?.error) throw new Error(message);
   if(data?.state){state=data.state;ensureActive();}
   return data;
 }
@@ -1623,7 +1632,7 @@ async function init(){
   const card=$('clickCard');if(!card.dataset.bound){card.dataset.bound='1';card.addEventListener('pointerdown',e=>{e.preventDefault();doClick(e);});card.addEventListener('contextmenu',e=>e.preventDefault());}
   $('resetBtn').addEventListener('click',async()=>{if(!confirm('Точно сбросить весь прогресс? Это действие необратимо.'))return;try{const r=await gameApi('reset_progress');applyRemoteState(r);toast('Прогресс сброшен','bad');switchTab('game');}catch(e){toast(e.message,'bad');}});
   $('promoInput').addEventListener('keydown',e=>{if(e.key==='Enter')activatePromo();});
-  setInterval(tick,4000);setTimeout(updateTabScrollHint,300);setTimeout(()=>toast('Добро пожаловать в HLTV Clicker ONLINE! 🎮','good'),600);
+  setInterval(tick,15000);setTimeout(updateTabScrollHint,300);setTimeout(()=>toast('Добро пожаловать в HLTV Clicker ONLINE! 🎮','good'),600);
 }
 async function afterOnlineLogin(){
   const {data:profile,error}=await hltvSupabase.from('profiles').select('nickname,must_change_password').eq('id',hltvUser.id).single();

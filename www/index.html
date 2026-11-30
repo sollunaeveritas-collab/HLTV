@@ -1353,7 +1353,7 @@ function questReward(q){
 
 function renderQuests(){
   const list = $('questList');
-  list.innerHTML = DAILY_QUESTS.map(q => {
+  const builtInHtml = DAILY_QUESTS.map(q => {
     const cur = Math.min(state.daily[q.field] || 0, q.goal);
     const done = cur >= q.goal;
     const claimed = !!state.claimed[q.id];
@@ -1374,7 +1374,11 @@ function renderQuests(){
           : '<button class="btn ghost cant" disabled>…</button>'}
     </div>`;
   }).join('');
-
+  const customHtml = (state.customQuests||[]).map(q => {
+    const cur=Math.min(Number(q.progress)||0,Number(q.goal)||1), done=cur>=Number(q.goal), claimed=!!q.claimed, pct=Math.min(100,cur/Math.max(1,Number(q.goal))*100);
+    return `<div class="quest ${done?'done':''} ${claimed?'claimed':''}"><div class="q-ico">📌</div><div class="q-body"><div class="q-title">${esc(q.title)}</div><div class="q-desc">${esc(q.description)}</div><div class="q-bar"><div class="q-fill" style="width:${pct}%"></div></div><div class="q-prog">${fmt(cur)} / ${fmt(q.goal)} · награда ${fmt(q.reward)} 🪙</div></div>${claimed?'<button class="btn ghost" disabled>✔</button>':done?`<button class="btn green" onclick="claimQuest('custom_${q.id}')">Забрать</button>`:'<button class="btn ghost cant" disabled>…</button>'}</div>`;
+  }).join('');
+  list.innerHTML = builtInHtml + customHtml;
   updateQuestBadge();
 }
 
@@ -1391,26 +1395,20 @@ function claimQuest(id){
 }
 
 function updateQuestBadge(){
-  const n = DAILY_QUESTS.filter(q =>
-    !state.claimed[q.id] && (state.daily[q.field] || 0) >= q.goal
-  ).length;
+  const n = DAILY_QUESTS.filter(q => !state.claimed[q.id] && (state.daily[q.field] || 0) >= q.goal).length
+    + (state.customQuests||[]).filter(q => !q.claimed && (Number(q.progress)||0) >= Number(q.goal)).length;
   const b = $('questBadge');
   b.textContent = n;
   b.classList.toggle('show', n > 0);
 }
 
 function renderAchievements(){
-  $('achList').innerHTML = ACHIEVEMENTS.map(a => {
+  const builtIn = ACHIEVEMENTS.map(a => {
     const on = !!state.achievements[a.id];
-    return `<div class="ach ${on ? 'on' : ''}">
-      <div class="a-ico">${a.icon}</div>
-      <div class="a-body">
-        <div class="a-name">${a.name}</div>
-        <div class="a-desc">${a.desc}</div>
-      </div>
-      <div class="a-rew">${on ? '✔' : '+' + fmt(a.reward) + ' 🪙'}</div>
-    </div>`;
+    return `<div class="ach ${on ? 'on' : ''}"><div class="a-ico">${a.icon}</div><div class="a-body"><div class="a-name">${esc(a.name)}</div><div class="a-desc">${esc(a.desc)}</div></div><div class="a-rew">${on ? '✔' : '+' + fmt(a.reward) + ' 🪙'}</div></div>`;
   }).join('');
+  const custom = (state.customAchievements||[]).map(a => { const on=!!a.unlocked; const cur=Math.min(Number(a.progress)||0,Number(a.goal)||1); const pct=Math.min(100,cur/Math.max(1,Number(a.goal))*100); return `<div class="ach ${on?'on':''}"><div class="a-ico">🏅</div><div class="a-body"><div class="a-name">${esc(a.title)}</div><div class="a-desc">${esc(a.description)} · ${fmt(cur)} / ${fmt(a.goal)}</div><div class="q-bar"><div class="q-fill" style="width:${pct}%"></div></div></div><div class="a-rew">${on?'✔':'+'+fmt(a.reward)+' 🪙'}</div></div>`; }).join('');
+  $('achList').innerHTML = builtIn + custom;
 }
 
 function checkAchievements(){
@@ -1679,15 +1677,15 @@ async function adminLoadPlayers(){
   catch(e){toast(e.message,'bad');}
 }
 async function adminCreatePromo(){
-  try{const r=await adminAction('admin_create_promo',{code:$('promoNewCode').value,reward:Number($('promoNewReward').value),limit:Number($('promoNewLimit').value)||0});toast(r.message,'good');$('promoNewCode').value=$('promoNewReward').value=$('promoNewLimit').value='';}
+  try{const r=await adminAction('admin_create_promo',{code:$('promoNewCode').value,reward:Number($('promoNewReward').value),limit:Number($('promoNewLimit').value)||0});toast(r.message,'good');$('promoNewCode').value=$('promoNewReward').value=$('promoNewLimit').value='';await refreshRemoteState(true);}
   catch(e){toast(e.message,'bad');}
 }
 async function adminCreateAchievement(){
-  try{const r=await adminAction('admin_create_achievement',{title:$('achNewTitle').value,description:$('achNewDesc').value,field:$('achNewField').value,goal:Number($('achNewGoal').value),reward:Number($('achNewReward').value)||0});toast(r.message,'good');$('achNewTitle').value=$('achNewDesc').value=$('achNewGoal').value=$('achNewReward').value='';}
+  try{const r=await adminAction('admin_create_achievement',{title:$('achNewTitle').value,description:$('achNewDesc').value,field:$('achNewField').value,goal:Number($('achNewGoal').value),reward:Number($('achNewReward').value)||0});toast(r.message,'good');$('achNewTitle').value=$('achNewDesc').value=$('achNewGoal').value=$('achNewReward').value='';await refreshRemoteState(true);}
   catch(e){toast(e.message,'bad');}
 }
 async function adminCreateQuest(){
-  try{const r=await adminAction('admin_create_quest',{title:$('questNewTitle').value,description:$('questNewDesc').value,field:$('questNewField').value,goal:Number($('questNewGoal').value),reward:Number($('questNewReward').value)||0});toast(r.message,'good');$('questNewTitle').value=$('questNewDesc').value=$('questNewGoal').value=$('questNewReward').value='';}
+  try{const r=await adminAction('admin_create_quest',{title:$('questNewTitle').value,description:$('questNewDesc').value,field:$('questNewField').value,goal:Number($('questNewGoal').value),reward:Number($('questNewReward').value)||0});toast(r.message,'good');$('questNewTitle').value=$('questNewDesc').value=$('questNewGoal').value=$('questNewReward').value='';await refreshRemoteState(true);}
   catch(e){toast(e.message,'bad');}
 }
 async function loadLeaderboard(){

@@ -478,6 +478,22 @@ body{
 .theme-btn{border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.04);color:var(--text);padding:8px 11px;font:700 12px inherit}
 .theme-btn.active{border-color:var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 35%,transparent)}
 
+
+/* HLTV 2026 visual refresh */
+:root{--accent:#ff3157;--accent2:#ffb36b;--line:rgba(255,75,110,.22);--line-strong:rgba(255,75,110,.52)}
+body{background:radial-gradient(ellipse at 50% -15%,rgba(160,20,55,.34),transparent 55%),linear-gradient(180deg,#08090f,#0d101a 55%,#08090f);font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif}
+.app{max-width:1040px;padding-left:16px;padding-right:16px}
+.topbar{border-radius:0 0 20px 20px;margin:0 -16px;padding:14px 18px;background:rgba(9,11,19,.88)}
+.tabs-wrap{top:64px;border-radius:0 0 18px 18px;background:rgba(9,11,19,.88)}
+.tabs button{border-radius:13px;padding:11px 15px}
+.tabs button.active{background:linear-gradient(135deg,#ff3157,#8f163d);box-shadow:0 8px 26px rgba(255,49,87,.28)}
+.glass,.tcard,.quest,.ach,.admin-box{border-radius:18px}
+.tcard{background:linear-gradient(145deg,rgba(29,34,51,.88),rgba(14,17,28,.94));border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--rc)}
+.section-title{font-size:12px;letter-spacing:1.2px;color:#c5c9d8}
+.btn{border-radius:12px;min-height:42px}
+.stat{border-radius:13px;background:rgba(255,255,255,.055)}
+#leaderboardList .admin-row{border:1px solid rgba(255,255,255,.08);border-radius:15px;background:rgba(22,27,42,.8)!important}
+@media(max-width:520px){.app{padding-left:11px;padding-right:11px}.topbar{margin:0 -11px}.tabs-wrap{margin:0 -11px}.stat{padding:7px 9px}.logo{font-size:15px}}
 </style>
 <style>
 #authGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,rgba(255,39,64,.2),transparent 55%),#050507}
@@ -525,6 +541,7 @@ body{
   <div class="tabs-wrap">
     <nav class="tabs" id="tabs">
       <button data-tab="game" class="active">🎮 Игра</button>
+      <button data-tab="rating">🏆 Топ-10</button>
       <button data-tab="shop">🛒 Магазин</button>
       <button data-tab="collection">🏆 Коллекция</button>
       <button data-tab="upgrade">⬆️ Улучшение</button>
@@ -612,8 +629,46 @@ body{
       <div id="promoHistory"></div>
     </section>
 
+    <!-- RATING -->
+    <section class="tab-panel" id="panel-rating">
+      <div class="section-title">🏆 Лучшие игроки по балансу</div>
+      <div id="leaderboardList"><div class="empty">Загрузка рейтинга…</div></div>
+    </section>
+
     <!-- ADMIN -->
     <section class="tab-panel" id="panel-admin">
+      <div class="section-title">Управление игроками</div>
+      <div id="adminPlayers"><div class="empty">Нажми «Обновить список»</div></div>
+      <button class="btn full" onclick="adminLoadPlayers()">↻ Обновить список игроков</button>
+
+      <div class="section-title">Создать промокод</div>
+      <div class="admin-box glass">
+        <input id="promoNewCode" placeholder="Промокод (например HLTV2027)" maxlength="32">
+        <input id="promoNewReward" type="number" min="1" placeholder="Награда в монетах">
+        <input id="promoNewLimit" type="number" min="0" placeholder="Лимит активаций (0 — без лимита)">
+        <button class="btn primary full" onclick="adminCreatePromo()">🎁 Создать промокод</button>
+      </div>
+      <div id="adminPromoList"></div>
+
+      <div class="section-title">Добавить достижение</div>
+      <div class="admin-box glass">
+        <input id="achNewTitle" placeholder="Название достижения">
+        <input id="achNewDesc" placeholder="Описание / условие">
+        <select id="achNewField"><option value="clicks">Клики</option><option value="earned">Заработанные монеты</option><option value="upgrades">Улучшения</option><option value="buys">Покупки команд</option></select><input id="achNewGoal" type="number" min="1" placeholder="Цель выполнения"><input id="achNewReward" type="number" min="0" placeholder="Награда в монетах">
+        <button class="btn full" onclick="adminCreateAchievement()">🎖 Добавить достижение</button>
+      </div>
+      <div id="adminAchievementList"></div>
+
+      <div class="section-title">Добавить ежедневное задание</div>
+      <div class="admin-box glass">
+        <input id="questNewTitle" placeholder="Название задания">
+        <input id="questNewDesc" placeholder="Условие (например, сделай 100 кликов)">
+        <select id="questNewField"><option value="clicks">Количество кликов</option><option value="earned">Заработанные монеты</option><option value="upgrades">Улучшения</option><option value="buys">Покупки команд</option></select>
+        <input id="questNewGoal" type="number" min="1" placeholder="Цель">
+        <input id="questNewReward" type="number" min="0" placeholder="Награда в монетах">
+        <button class="btn full" onclick="adminCreateQuest()">📅 Добавить задание</button>
+      </div>
+      <div id="adminQuestList"></div>
       <div class="section-title">Выдать монеты</div>
       <div class="admin-box glass">
         <input id="adminCoins" type="number" placeholder="Сумма монет" min="0">
@@ -1298,7 +1353,7 @@ function questReward(q){
 
 function renderQuests(){
   const list = $('questList');
-  list.innerHTML = DAILY_QUESTS.map(q => {
+  const builtInHtml = DAILY_QUESTS.map(q => {
     const cur = Math.min(state.daily[q.field] || 0, q.goal);
     const done = cur >= q.goal;
     const claimed = !!state.claimed[q.id];
@@ -1319,7 +1374,11 @@ function renderQuests(){
           : '<button class="btn ghost cant" disabled>…</button>'}
     </div>`;
   }).join('');
-
+  const customHtml = (state.customQuests||[]).map(q => {
+    const cur=Math.min(Number(q.progress)||0,Number(q.goal)||1), done=cur>=Number(q.goal), claimed=!!q.claimed, pct=Math.min(100,cur/Math.max(1,Number(q.goal))*100);
+    return `<div class="quest ${done?'done':''} ${claimed?'claimed':''}"><div class="q-ico">📌</div><div class="q-body"><div class="q-title">${esc(q.title)}</div><div class="q-desc">${esc(q.description)}</div><div class="q-bar"><div class="q-fill" style="width:${pct}%"></div></div><div class="q-prog">${fmt(cur)} / ${fmt(q.goal)} · награда ${fmt(q.reward)} 🪙</div></div>${claimed?'<button class="btn ghost" disabled>✔</button>':done?`<button class="btn green" onclick="claimQuest('custom_${q.id}')">Забрать</button>`:'<button class="btn ghost cant" disabled>…</button>'}</div>`;
+  }).join('');
+  list.innerHTML = builtInHtml + customHtml;
   updateQuestBadge();
 }
 
@@ -1336,26 +1395,20 @@ function claimQuest(id){
 }
 
 function updateQuestBadge(){
-  const n = DAILY_QUESTS.filter(q =>
-    !state.claimed[q.id] && (state.daily[q.field] || 0) >= q.goal
-  ).length;
+  const n = DAILY_QUESTS.filter(q => !state.claimed[q.id] && (state.daily[q.field] || 0) >= q.goal).length
+    + (state.customQuests||[]).filter(q => !q.claimed && (Number(q.progress)||0) >= Number(q.goal)).length;
   const b = $('questBadge');
   b.textContent = n;
   b.classList.toggle('show', n > 0);
 }
 
 function renderAchievements(){
-  $('achList').innerHTML = ACHIEVEMENTS.map(a => {
+  const builtIn = ACHIEVEMENTS.map(a => {
     const on = !!state.achievements[a.id];
-    return `<div class="ach ${on ? 'on' : ''}">
-      <div class="a-ico">${a.icon}</div>
-      <div class="a-body">
-        <div class="a-name">${a.name}</div>
-        <div class="a-desc">${a.desc}</div>
-      </div>
-      <div class="a-rew">${on ? '✔' : '+' + fmt(a.reward) + ' 🪙'}</div>
-    </div>`;
+    return `<div class="ach ${on ? 'on' : ''}"><div class="a-ico">${a.icon}</div><div class="a-body"><div class="a-name">${esc(a.name)}</div><div class="a-desc">${esc(a.desc)}</div></div><div class="a-rew">${on ? '✔' : '+' + fmt(a.reward) + ' 🪙'}</div></div>`;
   }).join('');
+  const custom = (state.customAchievements||[]).map(a => { const on=!!a.unlocked; const cur=Math.min(Number(a.progress)||0,Number(a.goal)||1); const pct=Math.min(100,cur/Math.max(1,Number(a.goal))*100); return `<div class="ach ${on?'on':''}"><div class="a-ico">🏅</div><div class="a-body"><div class="a-name">${esc(a.title)}</div><div class="a-desc">${esc(a.description)} · ${fmt(cur)} / ${fmt(a.goal)}</div><div class="q-bar"><div class="q-fill" style="width:${pct}%"></div></div></div><div class="a-rew">${on?'✔':'+'+fmt(a.reward)+' 🪙'}</div></div>`; }).join('');
+  $('achList').innerHTML = builtIn + custom;
 }
 
 function checkAchievements(){
@@ -1489,7 +1542,7 @@ function switchTab(name){
   if (name === 'quests') renderQuests();
   if (name === 'achievements') renderAchievements();
   if (name === 'promo') renderPromoHistory();
-  if (name === 'admin') renderAdmin();
+  if (name === 'admin'){renderAdmin();adminLoadPlayers();}
 
   setTimeout(updateTabScrollHint, 200);
 }
@@ -1547,7 +1600,7 @@ function init(){
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
   setTimeout(updateTabScrollHint, 300);
-  setTimeout(() => toast('Добро пожаловать в HLTV Clicker! 🎮', 'good'), 600);
+
 }
 
 // HLTV CLICKER ONLINE — server-authoritative game API.
@@ -1562,7 +1615,7 @@ const NICK_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const nickEmail = nick => nick.toLowerCase() + '@hltv-clicker.local';
 function authMessage(message, bad=true){ const el=document.getElementById('authError'); el.textContent=message||''; el.style.color=bad?'#ff7182':'#2ee88a'; }
 function showAuth(){document.getElementById('authGate').style.display='flex';document.getElementById('gameApp').style.display='none';}
-function showGame(){document.getElementById('authGate').style.display='none';document.getElementById('gameApp').style.display='';document.getElementById('accountBar').style.display='block';document.getElementById('accountName').textContent='Аккаунт: '+(hltvUser?.user_metadata?.nickname||'Игрок');}
+function showGame(){document.getElementById('authGate').style.display='none';document.getElementById('gameApp').style.display='';document.getElementById('accountBar').style.display='block';document.getElementById('accountName').textContent='Игрок: '+(hltvUser?.user_metadata?.nickname||'Игрок');}
 async function gameApi(action,payload={},retry=true){
   const {data:{session}}=await hltvSupabase.auth.getSession();
   if(!session) throw new Error('Сессия истекла. Войди снова.');
@@ -1581,7 +1634,7 @@ async function gameApi(action,payload={},retry=true){
   if(data?.state){state=data.state;ensureActive();}
   return data;
 }
-function applyRemoteState(data){ if(data?.state){state=data.state;ensureActive();renderAll();} }
+function applyRemoteState(data){ if(data?.state){state=data.state;ensureActive();} if(data?.customAchievements)state.customAchievements=data.customAchievements; if(data?.customQuests)state.customQuests=data.customQuests; if(data?.state||data?.customAchievements||data?.customQuests)renderAll(); }
 async function refreshRemoteState(silent=true){
   if(!onlineReady||refreshBusy)return;
   refreshBusy=true;
@@ -1617,6 +1670,29 @@ async function adminAddTeam(){
   try{const r=await gameApi('admin_add_team',payload);$('ntTag').value=$('ntName').value='';$('ntCost').value=$('ntClick').value=$('ntAuto').value='';$('ntRarity').value='common';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(e.message,'bad');}
 }
 async function adminDeleteTeam(id){if(!confirm('Удалить команду «'+(teamById(id)?.name||id)+'»?'))return;try{const r=await gameApi('admin_delete_team',{id});applyRemoteState(r);toast(r.message,'good');}catch(e){toast(e.message,'bad');}}
+
+async function adminAction(action,payload={}){return await gameApi(action,payload);}
+async function adminLoadPlayers(){
+  try{const r=await adminAction('admin_players');$('adminPlayers').innerHTML=(r.players||[]).map((x,i)=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(x.nickname)}</div><div class="ar-meta">Баланс: ${fmt(x.coins)} 🪙</div></div></div>`).join('')||'<div class="empty">Игроков пока нет</div>';}
+  catch(e){toast(e.message,'bad');}
+}
+async function adminCreatePromo(){
+  try{const r=await adminAction('admin_create_promo',{code:$('promoNewCode').value,reward:Number($('promoNewReward').value),limit:Number($('promoNewLimit').value)||0});toast(r.message,'good');$('promoNewCode').value=$('promoNewReward').value=$('promoNewLimit').value='';await refreshRemoteState(true);}
+  catch(e){toast(e.message,'bad');}
+}
+async function adminCreateAchievement(){
+  try{const r=await adminAction('admin_create_achievement',{title:$('achNewTitle').value,description:$('achNewDesc').value,field:$('achNewField').value,goal:Number($('achNewGoal').value),reward:Number($('achNewReward').value)||0});toast(r.message,'good');$('achNewTitle').value=$('achNewDesc').value=$('achNewGoal').value=$('achNewReward').value='';await refreshRemoteState(true);}
+  catch(e){toast(e.message,'bad');}
+}
+async function adminCreateQuest(){
+  try{const r=await adminAction('admin_create_quest',{title:$('questNewTitle').value,description:$('questNewDesc').value,field:$('questNewField').value,goal:Number($('questNewGoal').value),reward:Number($('questNewReward').value)||0});toast(r.message,'good');$('questNewTitle').value=$('questNewDesc').value=$('questNewGoal').value=$('questNewReward').value='';await refreshRemoteState(true);}
+  catch(e){toast(e.message,'bad');}
+}
+async function loadLeaderboard(){
+  try{const r=await gameApi('leaderboard');$('leaderboardList').innerHTML=(r.leaderboard||[]).map((x,i)=>`<div class="admin-row glass"><div class="tc-logo small">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div><div class="ar-info"><div class="ar-name">${esc(x.nickname)}</div><div class="ar-meta">Баланс игрока</div></div><b>${fmt(x.coins)} 🪙</b></div>`).join('')||'<div class="empty">Рейтинг пока пуст</div>';}
+  catch(e){$('leaderboardList').innerHTML='<div class="empty">Не удалось загрузить рейтинг</div>';}
+}
+
 async function tick(){await refreshRemoteState(true);}
 async function init(){
   // Навигация и темы должны работать независимо от доступности API.
@@ -1646,7 +1722,7 @@ async function init(){
   checkDailyReset();renderAll();
   $('resetBtn').addEventListener('click',async()=>{if(!confirm('Точно сбросить весь прогресс? Это действие необратимо.'))return;try{const r=await gameApi('reset_progress');applyRemoteState(r);toast('Прогресс сброшен','bad');switchTab('game');}catch(e){toast(e.message,'bad');}});
   $('promoInput').addEventListener('keydown',e=>{if(e.key==='Enter')activatePromo();});
-  setInterval(tick,15000);setTimeout(updateTabScrollHint,300);setTimeout(()=>toast('Добро пожаловать в HLTV Clicker ONLINE! 🎮','good'),600);
+  setInterval(tick,15000);setTimeout(updateTabScrollHint,300);
 }
 async function afterOnlineLogin(){
   const {data:profile,error}=await hltvSupabase.from('profiles').select('nickname,must_change_password').eq('id',hltvUser.id).single();
@@ -1672,7 +1748,7 @@ document.getElementById('authSubmit').addEventListener('click',async()=>{
   try{
     if(authMode==='register'){
       const {data,error}=await hltvSupabase.auth.signUp({email:nickEmail(nick),password,options:{data:{nickname:nick}}});
-      if(error)throw error;if(!data.session){authMessage('Регистрация создана, но Supabase требует подтверждение email. Отключи Confirm email в Auth settings.',true);return;}
+      if(error)throw error;if(!data.session){authMessage('Регистрация создана, но требуется подтверждение электронной почты. Отключи подтверждение почты в настройках авторизации Supabase.',true);return;}
       hltvUser=data.user;await afterOnlineLogin();
     }else{const {data,error}=await hltvSupabase.auth.signInWithPassword({email:nickEmail(nick),password});if(error)throw error;hltvUser=data.user;await afterOnlineLogin();}
   }catch(e){authMessage(e.message||'Ошибка авторизации.');}

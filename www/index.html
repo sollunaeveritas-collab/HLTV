@@ -558,6 +558,27 @@ input,select{border-radius:12px!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 
+
+<style>
+/* HLTV CLICKER 2.0 — redesigned home screen inspired by the supplied concept */
+body{background:radial-gradient(ellipse at 82% 2%,rgba(130,9,29,.28),transparent 35%),radial-gradient(ellipse at 5% 38%,rgba(65,13,28,.2),transparent 30%),#07070b}
+.topbar{position:relative;overflow:hidden;min-height:112px;padding:17px 20px;border-radius:0 0 26px 26px;background:linear-gradient(90deg,rgba(8,8,12,.98) 0%,rgba(8,8,12,.93) 58%,rgba(8,8,12,.55) 100%),url('assets/icon.png') right 15%/auto 175% no-repeat;border-bottom:1px solid rgba(255,45,76,.28)}
+.topbar:after{content:'';position:absolute;right:4%;top:-35px;width:210px;height:170px;background:url('assets/icon.png') center/cover no-repeat;opacity:.16;filter:blur(1px);mask-image:linear-gradient(90deg,transparent,#000)}
+.brand-lockup,.stats{position:relative;z-index:1}.app-mark{width:62px;height:62px;border-radius:17px;border:2px solid #ff3657;box-shadow:0 0 24px rgba(255,32,70,.35)}
+.logo{font-size:clamp(18px,4vw,25px);letter-spacing:1.6px}.logo small{font-size:9px;letter-spacing:3px}
+.tabs-wrap{top:104px;border-bottom:1px solid rgba(255,55,82,.28);background:rgba(7,7,11,.94)}.tabs{gap:10px;padding:13px 15px 16px}.tabs button{padding:14px 20px;border-radius:18px;font-size:15px;min-width:120px}.tabs button.active{box-shadow:0 0 26px rgba(255,32,68,.4),inset 0 1px 0 rgba(255,255,255,.2)}
+.clicker-area{padding:34px 0 18px}.click-card{width:100%;max-width:760px;min-height:510px;aspect-ratio:auto;border-radius:30px;gap:12px;padding:36px 20px 24px;background:linear-gradient(115deg,rgba(12,12,18,.96),rgba(22,8,14,.91)),url('assets/icon.png') right center/auto 125% no-repeat;border:1px solid rgba(255,55,86,.65);box-shadow:0 22px 65px rgba(0,0,0,.7),0 0 36px rgba(255,20,60,.18),inset 0 1px 0 rgba(255,255,255,.09)}
+.click-card:before{inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,35,72,.19),transparent 53%),linear-gradient(120deg,transparent 35%,rgba(255,255,255,.025),transparent 65%)}.click-card:after{inset:12px;border-radius:22px;border:1px solid rgba(255,255,255,.08)}
+.cc-logo{width:clamp(130px,35vw,190px);height:clamp(130px,35vw,190px);border-radius:34px;font-size:clamp(32px,8vw,48px);background:linear-gradient(145deg,#282a35,#090a10)!important;border:2px solid rgba(255,255,255,.34)!important;box-shadow:0 0 0 5px rgba(255,255,255,.025),0 18px 45px rgba(0,0,0,.65),0 0 42px rgba(255,36,73,.38)}
+.cc-name{font-size:clamp(22px,5vw,30px);font-weight:950;letter-spacing:1px}.cc-level{font-size:12px;padding:7px 17px;border-radius:12px;background:linear-gradient(90deg,rgba(122,62,18,.35),rgba(255,161,49,.15));border:1px solid rgba(255,172,72,.45);color:#ffc078}.cc-click{font-size:17px}.cc-click b{font-size:30px;color:#ff3657}
+.click-cta{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;width:min(430px,90%);padding:13px 20px;margin-top:8px;border-radius:19px;border:1px solid rgba(255,135,150,.7);background:linear-gradient(110deg,#ff3156,#a9002d);box-shadow:0 10px 28px rgba(255,20,60,.28),inset 0 1px 0 rgba(255,255,255,.25);pointer-events:none}.cta-hand{font-size:36px}.click-cta b{display:block;font-size:20px;letter-spacing:1.4px}.click-cta small{display:block;font-size:10px;letter-spacing:1.2px;opacity:.8;margin-top:2px}
+.feature-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 28px}.feature-strip>div{display:flex;align-items:center;gap:10px;padding:12px 10px;border-right:1px solid rgba(255,255,255,.1);color:#b6b4bd;font-size:12px;line-height:1.35}.feature-strip>div:last-child{border:0}.feature-strip i{font-style:normal;color:#ff3657;font-size:24px;text-shadow:0 0 16px rgba(255,30,70,.6)}
+.hint{margin:8px auto 24px}.theme-box{border:1px solid rgba(255,50,82,.32);background:linear-gradient(145deg,rgba(19,19,27,.96),rgba(10,10,15,.96));box-shadow:0 14px 38px rgba(0,0,0,.32),0 0 22px rgba(255,30,60,.07)}.theme-title{font-size:15px;font-weight:950}.theme-options{gap:10px}.theme-btn{padding:12px 17px!important;border-radius:15px!important;font-size:14px!important}
+.rating-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 16px}.section-kicker{font-size:10px;letter-spacing:2px;color:#ff637d;font-weight:900}.rating-heading .section-title{margin:4px 0 0;font-size:19px;font-weight:950;letter-spacing:.7px}#leaderboardList{display:grid;gap:10px}.leader-row{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid rgba(255,255,255,.09);border-radius:17px;background:linear-gradient(110deg,rgba(28,28,38,.96),rgba(13,13,20,.96));box-shadow:0 9px 22px rgba(0,0,0,.22)}.leader-podium{border-color:rgba(255,67,93,.25);background:linear-gradient(110deg,rgba(58,18,31,.85),rgba(16,15,23,.96))}.leader-place{width:30px;text-align:center;font-size:18px;font-weight:950;color:#ffbd75}.leader-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#4a1728,#15151d);border:1px solid rgba(255,70,100,.32);font-weight:950}.leader-info{flex:1;min-width:0}.leader-info b,.leader-info small{display:block}.leader-info b{font-size:14px}.leader-info small{margin-top:4px;color:#8f909d;font-size:10px}.leader-row strong{font-size:14px;white-space:nowrap}.leader-row strong span{font-size:12px}.leader-error{padding:22px;text-align:center;border:1px solid rgba(255,55,80,.3);border-radius:18px;background:rgba(40,12,22,.55)}.leader-error b,.leader-error span{display:block}.leader-error span{margin:9px 0 15px;color:#b9aab0;font-size:12px}
+@media(max-width:600px){.topbar{min-height:0;padding:12px 13px;background-size:auto 155%}.app-mark{width:48px;height:48px}.tabs-wrap{top:98px}.tabs button{min-width:auto;padding:12px 15px;font-size:13px}.click-card{min-height:465px;padding:30px 14px 22px;border-radius:24px}.cc-logo{border-radius:29px}.feature-strip{gap:2px}.feature-strip>div{padding:9px 5px;font-size:10px;gap:6px}.feature-strip i{font-size:20px}.theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.theme-btn{padding:11px 9px!important}.stats{max-width:none}.rating-heading .section-title{font-size:16px}}
+@media(min-width:700px){.click-card{min-height:560px}.feature-strip{max-width:760px;margin-left:auto;margin-right:auto}}
+</style>
+
 </head>
 <body>
 <div id="authGate">
@@ -618,9 +639,11 @@ input,select{border-radius:12px!important}
           <div class="cc-name" id="ccName">BUBAL</div>
           <div class="cc-level" id="ccLevel">Уровень 1</div>
           <div class="cc-click">Клик: +<b id="ccValue">1</b> 🪙</div>
+          <div class="click-cta"><span class="cta-hand">☝</span><span><b>НАЖИМАЙ</b><small>ЗАРАБАТЫВАЙ МОНЕТЫ</small></span></div>
         </div>
         <div class="float-layer" id="floatLayer"></div>
       </div>
+      <div class="feature-strip"><div><i>⚡</i><span>Кликай без задержек</span></div><div><i>⬆</i><span>Улучшай команды</span></div><div><i>♛</i><span>Собирай коллекцию</span></div></div>
       <div class="hint">
         Нажимай на карточку и зарабатывай монеты без задержек.<br>
         Улучшай команды во вкладке «Улучшение».
@@ -684,7 +707,7 @@ input,select{border-radius:12px!important}
 
     <!-- RATING -->
     <section class="tab-panel" id="panel-rating">
-      <div class="section-title">🏆 Лучшие игроки по балансу</div>
+      <div class="rating-heading"><div><div class="section-kicker">СООБЩЕСТВО HLTV</div><div class="section-title">🏆 ТОП-10 ИГРОКОВ</div></div><button class="btn ghost" type="button" onclick="loadLeaderboard()">↻ Обновить</button></div>
       <div id="leaderboardList"><div class="empty">Загрузка рейтинга…</div></div>
     </section>
 
@@ -1595,6 +1618,7 @@ function switchTab(name){
   if (name === 'quests') renderQuests();
   if (name === 'achievements') renderAchievements();
   if (name === 'promo') renderPromoHistory();
+  if (name === 'rating') loadLeaderboard();
   if (name === 'admin'){renderAdmin();adminLoadPlayers();}
 
   setTimeout(updateTabScrollHint, 200);
@@ -1777,8 +1801,17 @@ async function adminCreateQuest(){
   catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
 async function loadLeaderboard(){
-  try{const r=await gameApi('leaderboard');$('leaderboardList').innerHTML=(r.leaderboard||[]).map((x,i)=>`<div class="admin-row glass"><div class="tc-logo small">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div><div class="ar-info"><div class="ar-name">${esc(x.nickname)}</div><div class="ar-meta">Баланс игрока</div></div><b>${fmt(x.coins)} 🪙</b></div>`).join('')||'<div class="empty">Рейтинг пока пуст</div>';}
-  catch(e){$('leaderboardList').innerHTML='<div class="empty">Не удалось загрузить рейтинг</div>';}
+  const box=$('leaderboardList');
+  if(!box)return;
+  box.innerHTML='<div class="empty">Обновляем рейтинг игроков…</div>';
+  try{
+    const r=await gameApi('leaderboard');
+    const rows=Array.isArray(r.leaderboard)?r.leaderboard:[];
+    box.innerHTML=rows.length?rows.map((x,i)=>`<div class="leader-row ${i<3?'leader-podium':''}"><div class="leader-place">${i===0?'👑':i===1?'🥈':i===2?'🥉':String(i+1).padStart(2,'0')}</div><div class="leader-avatar">${esc((x.nickname||'И').slice(0,1).toUpperCase())}</div><div class="leader-info"><b>${esc(x.nickname||'Игрок')}</b><small>${i===0?'Лидер рейтинга':'Место в рейтинге · '+(i+1)}</small></div><strong>${fmt(x.coins)} <span>🪙</span></strong></div>`).join(''):'<div class="empty">Пока нет игроков в рейтинге. Сыграй несколько кликов и загляни сюда позже.</div>';
+  }catch(e){
+    const msg=friendlyError(e,'leaderboard');
+    box.innerHTML=`<div class="leader-error"><b>Не удалось обновить рейтинг</b><span>${esc(msg)}</span><button class="btn primary" type="button" onclick="loadLeaderboard()">Повторить</button></div>`;
+  }
 }
 
 async function tick(){await refreshRemoteState(true);}

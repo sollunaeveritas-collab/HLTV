@@ -1,0 +1,7 @@
+project_id = "bouzdqjezbqcqkmlruam"
+
+[functions.game-api]
+verify_jwt = true
+
+[functions.admin-reset-password]
+verify_jwt = true

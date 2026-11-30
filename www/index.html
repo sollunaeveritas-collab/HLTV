@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#050507">
-<title>HLTV Clicker — Black Red</title>
+<title>HLTV CLICKER — версия 2.0</title>
 <style>
 :root{
   --bg:#050507;
@@ -506,6 +506,58 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(160,20,55,.34),transpar
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
+
+<style>
+/* HLTV CLICKER 2.0 — premium competitive interface */
+:root{--bg:#07080d;--glass:rgba(18,20,29,.82);--glass2:rgba(24,25,36,.94);--line:rgba(255,255,255,.085);--line-strong:rgba(255,42,76,.48);--text:#f7f7fb;--muted:#9295a3;--accent:#ff294f;--accent2:#ff6b79}
+body{background:radial-gradient(ellipse at 50% -15%,rgba(190,18,50,.24),transparent 42%),radial-gradient(ellipse at 100% 55%,rgba(67,21,45,.13),transparent 38%),linear-gradient(180deg,#090a10,#07080d 55%,#09090e);letter-spacing:.01em}
+.app{max-width:900px;padding:0 14px calc(105px + env(safe-area-inset-bottom))}
+.topbar{padding:13px 16px;margin:0 -14px;background:rgba(8,9,15,.88);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 12px 35px rgba(0,0,0,.4)}
+.brand-lockup{display:flex;align-items:center;gap:10px;min-width:0}
+.app-mark{width:42px;height:42px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,55,83,.55);box-shadow:0 0 22px rgba(255,35,70,.22)}
+.logo{font-size:16px;letter-spacing:1.2px}.logo small{font-size:8px;letter-spacing:2.4px;margin-top:4px;color:#777b89}
+.stats{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.stat{border-radius:14px;padding:8px 10px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border-color:rgba(255,255,255,.09);font-size:12px;gap:5px}
+.stat b{font-size:13px}.stat.sub b{font-size:13px;color:#ffbd69}.stat.cps-stat b{color:#ff7189}.stat.cps-stat{border-color:rgba(255,41,79,.24)}
+.tabs-wrap{top:66px;background:rgba(8,9,15,.91);border-color:rgba(255,255,255,.06)}
+.tabs{gap:8px;padding:11px 14px 13px}
+.tabs button{border-radius:13px;padding:11px 15px;border-color:rgba(255,255,255,.085);background:rgba(255,255,255,.035);font-size:13px}
+.tabs button.active{background:linear-gradient(135deg,#ff3157,#a90d31);border-color:rgba(255,116,140,.55);box-shadow:0 7px 22px rgba(220,16,58,.28),inset 0 1px 0 rgba(255,255,255,.2)}
+.clicker-area{padding:34px 0 14px}
+.click-card{width:min(350px,86vw);border-radius:34px;background:radial-gradient(ellipse at 50% 0%,rgba(255,45,79,.25),transparent 55%),linear-gradient(145deg,rgba(29,31,43,.98),rgba(12,13,20,.99));border:1px solid rgba(255,91,117,.32);box-shadow:0 25px 75px rgba(0,0,0,.6),0 0 55px rgba(220,18,58,.12),inset 0 1px 0 rgba(255,255,255,.09)}
+.click-card::after{inset:10px;border-radius:27px;border:1px solid rgba(255,255,255,.07)}
+.cc-logo{width:112px;height:112px;border-radius:30px;background:linear-gradient(145deg,#292d3b,#10121a)!important;border:1px solid rgba(255,255,255,.23)!important;box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 28px rgba(255,41,79,.19);font-size:25px}
+.cc-name{font-size:18px;letter-spacing:.6px}.cc-level{font-size:10px;padding:5px 13px;border-radius:9px}
+.cc-click{font-size:13px}.cc-click b{font-size:22px;color:#ff8a75}
+.hint{max-width:520px;margin:12px auto 24px;text-align:center;line-height:1.7;color:#9da0ae;font-size:13px}
+.theme-box,.glass,.panel,.shop-card,.ach,.admin-row{border-radius:18px!important}
+.theme-box{background:linear-gradient(145deg,rgba(24,25,36,.94),rgba(13,14,21,.94));border:1px solid rgba(255,255,255,.08);box-shadow:0 15px 40px rgba(0,0,0,.28);padding:16px}
+.theme-title{letter-spacing:.7px;font-size:12px}
+.theme-btn{border-radius:12px!important;background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.09)!important}
+.theme-btn.active,.theme-btn.selected{border-color:var(--accent)!important;box-shadow:0 0 18px rgba(255,41,79,.16)}
+.btn,.auth-action{border-radius:12px!important}
+input,select{border-radius:12px!important}
+.tab-panel{padding-top:8px}
+.section-title{letter-spacing:.6px}
+#accountBar{border-radius:16px!important;background:rgba(12,13,20,.94)!important;border:1px solid rgba(255,41,79,.24)!important;backdrop-filter:blur(16px);padding:10px 12px!important}
+.toast{border-radius:13px;background:rgba(20,21,30,.97);border:1px solid rgba(255,255,255,.09);border-left:3px solid var(--accent);font-size:13px}
+@media(max-width:520px){
+ .topbar{align-items:flex-start;flex-wrap:wrap;gap:8px;padding:11px 12px}
+ .brand-lockup{width:100%}
+ .stats{width:100%;max-width:none;justify-content:flex-start}
+ .app-mark{width:36px;height:36px;border-radius:10px}
+ .logo{font-size:14px}.logo small{font-size:7px;letter-spacing:1.8px}
+ .stats{max-width:58%;gap:5px}
+ .stat{padding:7px 8px;font-size:11px;border-radius:11px}
+ .stat .ico{font-size:12px}.stat b{font-size:12px}
+ .tabs-wrap{top:102px}
+ .tabs button{padding:10px 12px;font-size:12px}
+ .clicker-area{padding-top:28px}
+ .click-card{width:min(340px,88vw)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
 </head>
 <body>
 <div id="authGate">
@@ -531,10 +583,11 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(160,20,55,.34),transpar
 <div class="app" id="gameApp" style="display:none">
 
   <header class="topbar">
-    <div class="logo">HLTV<span>CLICKER</span><small>CS2 · BLACK RED</small></div>
+    <div class="brand-lockup"><img class="app-mark" src="assets/icon.png" alt="HLTV CLICKER"><div class="logo">HLTV<span> CLICKER</span><small>ONLINE · VERSION 2.0</small></div></div>
     <div class="stats">
       <div class="stat"><span class="ico">🪙</span><b id="hCoins">0</b></div>
-      <div class="stat sub"><span class="ico">⚡</span><b id="hCps">0</b>/сек</div>
+      <div class="stat sub"><span class="ico">⚡</span><b id="hCps">0</b><span>монет/с</span></div>
+      <div class="stat cps-stat"><span class="ico">👆</span><b id="hClickCps">0</b><span>CPS</span></div>
     </div>
   </header>
 
@@ -569,7 +622,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(160,20,55,.34),transpar
         <div class="float-layer" id="floatLayer"></div>
       </div>
       <div class="hint">
-        Кликай по круглой карточке, чтобы зарабатывать монеты.<br>
+        Нажимай на карточку и зарабатывай монеты без задержек.<br>
         Улучшай команды во вкладке «Улучшение».
       </div>
       <div class="theme-box">
@@ -1611,9 +1664,43 @@ let onlineReady = false;
 let refreshBusy = false;
 let pendingClicks = 0;
 let clickFlushTimer = null;
+const recentClickTimes=[];
+function recordClickSpeed(){
+  const now=Date.now(); recentClickTimes.push(now);
+  while(recentClickTimes.length && recentClickTimes[0]<now-1000) recentClickTimes.shift();
+  const el=document.getElementById('hClickCps');
+  if(el) el.textContent=String(recentClickTimes.length);
+}
+function refreshClickSpeed(){
+  const now=Date.now();
+  while(recentClickTimes.length && recentClickTimes[0]<now-1000) recentClickTimes.shift();
+  const el=document.getElementById('hClickCps');
+  if(el) el.textContent=String(recentClickTimes.length);
+}
+
 const NICK_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const nickEmail = nick => nick.toLowerCase() + '@hltv-clicker.local';
-function authMessage(message, bad=true){ const el=document.getElementById('authError'); el.textContent=message||''; el.style.color=bad?'#ff7182':'#2ee88a'; }
+function friendlyError(error, action=''){
+  const raw=String(error?.message||error||'').toLowerCase();
+  if(/session.*expired|jwt|unauthorized|401/.test(raw)) return 'Сессия завершилась. Войдите в аккаунт заново.';
+  if(/non-2xx|edge function|500|internal server|function.?error/.test(raw)) return 'Не удалось связаться с игровым сервером. Попробуйте ещё раз позже.';
+  if(/failed to fetch|network|fetch|offline|connection/.test(raw)) return 'Нет соединения с сервером. Проверьте интернет.';
+  if(/duplicate|already.*exist|уже существует/.test(raw)) return 'Такая запись уже существует.';
+  if(/not found|does not exist|relation .* missing/.test(raw)) return 'Не найдены необходимые игровые данные. Сообщите об этом администрации.';
+  if(/permission|forbidden|403|not an admin/.test(raw)) return 'У вас недостаточно прав для этого действия.';
+  if(/insufficient|недостаточно/.test(raw)) return 'Недостаточно монет для этого действия.';
+  if(/invalid.*password|invalid login|credentials/.test(raw)) return 'Неверный никнейм или пароль.';
+  if(/email.*rate|too many requests|rate limit/.test(raw)) return 'Слишком много запросов. Подождите немного и повторите.';
+  if(/изменился в другом запросе/.test(raw)) return 'Прогресс обновляется. Повторите действие.';
+  if(/[а-яё]/i.test(raw)) return String(error?.message||error);
+  if(/промокод/.test(raw)) return 'Не удалось активировать промокод. Проверьте его и попробуйте снова.';
+  if(action==='get_state') return 'Не удалось загрузить игровой профиль. Попробуйте войти позже.';
+  if(action==='click_batch') return 'Не удалось сохранить клики. Проверьте соединение и повторите.';
+  if(action.startsWith('admin_')) return 'Не удалось выполнить действие администратора.';
+  return 'Что-то пошло не так. Попробуйте ещё раз.';
+}
+
+function authMessage(message, bad=true){ const el=document.getElementById('authError'); el.textContent=bad&&message?friendlyError(message,'auth'):message||''; el.style.color=bad?'#ff7182':'#2ee88a'; }
 function showAuth(){document.getElementById('authGate').style.display='flex';document.getElementById('gameApp').style.display='none';}
 function showGame(){document.getElementById('authGate').style.display='none';document.getElementById('gameApp').style.display='';document.getElementById('accountBar').style.display='block';document.getElementById('accountName').textContent='Игрок: '+(hltvUser?.user_metadata?.nickname||'Игрок');}
 async function gameApi(action,payload={},retry=true){
@@ -1629,28 +1716,23 @@ async function gameApi(action,payload={},retry=true){
     if(fresh.data?.state){state=fresh.data.state;ensureActive();renderAll();}
     return gameApi(action,payload,false);
   }
-  if(error) throw new Error(error.message||'Ошибка соединения с сервером');
-  if(data?.error) throw new Error(message);
+  if(error) throw new Error(friendlyError(error,action));
+  if(data?.error) throw new Error(friendlyError(message,action));
   if(data?.state){state=data.state;ensureActive();}
   return data;
 }
-function applyRemoteState(data){
-  if(data?.state && typeof data.state === 'object'){ state=data.state; ensureActive(); }
-  if(!state || typeof state !== 'object') state=defaultState();
-  if(data?.customAchievements) state.customAchievements=data.customAchievements;
-  if(data?.customQuests) state.customQuests=data.customQuests;
-  if(data?.state||data?.customAchievements||data?.customQuests) renderAll();
-}
+function applyRemoteState(data){ if(data?.state){state=data.state;ensureActive();} if(data?.customAchievements)state.customAchievements=data.customAchievements; if(data?.customQuests)state.customQuests=data.customQuests; if(data?.state||data?.customAchievements||data?.customQuests)renderAll(); }
 async function refreshRemoteState(silent=true){
   if(!onlineReady||refreshBusy)return;
   refreshBusy=true;
   try{const r=await gameApi('get_state');applyRemoteState(r);}
-  catch(e){if(!silent)toast(e.message,'bad');}
+  catch(e){if(!silent)toast(friendlyError(e, 'action'),'bad');}
   finally{refreshBusy=false;}
 }
 function queueClick(){
   if(!onlineReady)return;
   pendingClicks++;
+  recordClickSpeed();
   const t=activeTeam(); if(t){const r=$('clickCard').getBoundingClientRect();spawnFloat(r.width/2+(Math.random()*46-23),r.height/2,'+'+fmt(clickValue()));}
   if(!clickFlushTimer)clickFlushTimer=setTimeout(flushClicks,350);
 }
@@ -1659,40 +1741,40 @@ async function flushClicks(){
   if(!pendingClicks||!onlineReady)return;
   const count=Math.min(20,pendingClicks);pendingClicks-=count;
   try{const r=await gameApi('click_batch',{count});applyRemoteState(r);if(r.message)toast(r.message,'bad');}
-  catch(e){pendingClicks=0;toast(e.message,'bad');}
+  catch(e){pendingClicks=0;toast(friendlyError(e, 'action'),'bad');}
   if(pendingClicks&&!clickFlushTimer)clickFlushTimer=setTimeout(flushClicks,350);
 }
 function save(){ /* Progress is persisted by the server after each accepted action. */ }
 function load(){ return state||defaultState(); }
 async function doClick(){queueClick();}
-async function buyTeam(id){try{const r=await gameApi('buy_team',{id});applyRemoteState(r);toast(r.message||'Команда куплена','good');}catch(e){toast(e.message,'bad');}}
-async function upgradeTeam(id){try{const r=await gameApi('upgrade_team',{id});applyRemoteState(r);toast(r.message||'Команда улучшена','good');}catch(e){toast(e.message,'bad');}}
-async function selectTeam(id){try{const r=await gameApi('select_team',{id});applyRemoteState(r);}catch(e){toast(e.message,'bad');}}
-async function claimQuest(id){try{const r=await gameApi('claim_quest',{id});applyRemoteState(r);toast(r.message||'Награда получена','good');}catch(e){toast(e.message,'bad');}}
-async function activatePromo(){const code=($('promoInput').value||'').trim().toLowerCase();if(!code)return;try{const r=await gameApi('activate_promo',{code});$('promoInput').value='';applyRemoteState(r);toast(r.message||'Промокод активирован','good');if(code==='adminpanel67'){if(r.admin){switchTab('admin');}else toast('Этот код не предоставляет права администратора','bad');}}catch(e){toast(e.message,'bad');}}
-async function adminGiveCoins(){const amount=Number($('adminCoins').value);if(!amount||amount<=0){toast('Введи корректную сумму','bad');return;}try{const r=await gameApi('admin_give_coins',{amount});$('adminCoins').value='';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(e.message,'bad');}}
+async function buyTeam(id){try{const r=await gameApi('buy_team',{id});applyRemoteState(r);toast(r.message||'Команда куплена','good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
+async function upgradeTeam(id){try{const r=await gameApi('upgrade_team',{id});applyRemoteState(r);toast(r.message||'Команда улучшена','good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
+async function selectTeam(id){try{const r=await gameApi('select_team',{id});applyRemoteState(r);}catch(e){toast(friendlyError(e, 'action'),'bad');}}
+async function claimQuest(id){try{const r=await gameApi('claim_quest',{id});applyRemoteState(r);toast(r.message||'Награда получена','good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
+async function activatePromo(){const code=($('promoInput').value||'').trim().toLowerCase();if(!code)return;try{const r=await gameApi('activate_promo',{code});$('promoInput').value='';applyRemoteState(r);toast(r.message||'Промокод активирован','good');if(code==='adminpanel67'){if(r.admin){switchTab('admin');}else toast('Этот код не предоставляет права администратора','bad');}}catch(e){toast(friendlyError(e, 'action'),'bad');}}
+async function adminGiveCoins(){const amount=Number($('adminCoins').value);if(!amount||amount<=0){toast('Введи корректную сумму','bad');return;}try{const r=await gameApi('admin_give_coins',{amount});$('adminCoins').value='';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
 async function adminAddTeam(){
   const payload={tag:$('ntTag').value.trim(),name:$('ntName').value.trim(),rarity:$('ntRarity').value,cost:Number($('ntCost').value)||0,click:Number($('ntClick').value)||0,auto:Number($('ntAuto').value)||0};
-  try{const r=await gameApi('admin_add_team',payload);$('ntTag').value=$('ntName').value='';$('ntCost').value=$('ntClick').value=$('ntAuto').value='';$('ntRarity').value='common';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(e.message,'bad');}
+  try{const r=await gameApi('admin_add_team',payload);$('ntTag').value=$('ntName').value='';$('ntCost').value=$('ntClick').value=$('ntAuto').value='';$('ntRarity').value='common';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
-async function adminDeleteTeam(id){if(!confirm('Удалить команду «'+(teamById(id)?.name||id)+'»?'))return;try{const r=await gameApi('admin_delete_team',{id});applyRemoteState(r);toast(r.message,'good');}catch(e){toast(e.message,'bad');}}
+async function adminDeleteTeam(id){if(!confirm('Удалить команду «'+(teamById(id)?.name||id)+'»?'))return;try{const r=await gameApi('admin_delete_team',{id});applyRemoteState(r);toast(r.message,'good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
 
 async function adminAction(action,payload={}){return await gameApi(action,payload);}
 async function adminLoadPlayers(){
   try{const r=await adminAction('admin_players');$('adminPlayers').innerHTML=(r.players||[]).map((x,i)=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(x.nickname)}</div><div class="ar-meta">Баланс: ${fmt(x.coins)} 🪙</div></div></div>`).join('')||'<div class="empty">Игроков пока нет</div>';}
-  catch(e){toast(e.message,'bad');}
+  catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
 async function adminCreatePromo(){
   try{const r=await adminAction('admin_create_promo',{code:$('promoNewCode').value,reward:Number($('promoNewReward').value),limit:Number($('promoNewLimit').value)||0});toast(r.message,'good');$('promoNewCode').value=$('promoNewReward').value=$('promoNewLimit').value='';await refreshRemoteState(true);}
-  catch(e){toast(e.message,'bad');}
+  catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
 async function adminCreateAchievement(){
   try{const r=await adminAction('admin_create_achievement',{title:$('achNewTitle').value,description:$('achNewDesc').value,field:$('achNewField').value,goal:Number($('achNewGoal').value),reward:Number($('achNewReward').value)||0});toast(r.message,'good');$('achNewTitle').value=$('achNewDesc').value=$('achNewGoal').value=$('achNewReward').value='';await refreshRemoteState(true);}
-  catch(e){toast(e.message,'bad');}
+  catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
 async function adminCreateQuest(){
   try{const r=await adminAction('admin_create_quest',{title:$('questNewTitle').value,description:$('questNewDesc').value,field:$('questNewField').value,goal:Number($('questNewGoal').value),reward:Number($('questNewReward').value)||0});toast(r.message,'good');$('questNewTitle').value=$('questNewDesc').value=$('questNewGoal').value=$('questNewReward').value='';await refreshRemoteState(true);}
-  catch(e){toast(e.message,'bad');}
+  catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
 async function loadLeaderboard(){
   try{const r=await gameApi('leaderboard');$('leaderboardList').innerHTML=(r.leaderboard||[]).map((x,i)=>`<div class="admin-row glass"><div class="tc-logo small">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div><div class="ar-info"><div class="ar-name">${esc(x.nickname)}</div><div class="ar-meta">Баланс игрока</div></div><b>${fmt(x.coins)} 🪙</b></div>`).join('')||'<div class="empty">Рейтинг пока пуст</div>';}
@@ -1723,26 +1805,16 @@ async function init(){
     });
     card.addEventListener('contextmenu',e=>e.preventDefault());
   }
-  try{
-    const r=await gameApi('get_state');
-    if(!r?.state || typeof r.state !== 'object') throw new Error('Сервер не вернул игровой профиль. Проверь Edge Function game-api и миграции Supabase.');
-    state=r.state; ensureActive(); onlineReady=true;
-  } catch(e){
-    // Never let a missing server state cause a second exception while rendering.
-    // The local fallback is display-only: onlineReady stays false, so no progress is granted offline.
-    state=state && typeof state==='object' ? state : defaultState();
-    renderAll();
-    toast('Не удалось загрузить игровой профиль: '+e.message,'bad');
-    return;
-  }
+  try{const r=await gameApi('get_state');state=r.state;ensureActive();onlineReady=true;}
+  catch(e){renderAll();toast(friendlyError(e,'get_state'),'bad');return;}
   checkDailyReset();renderAll();
-  $('resetBtn').addEventListener('click',async()=>{if(!confirm('Точно сбросить весь прогресс? Это действие необратимо.'))return;try{const r=await gameApi('reset_progress');applyRemoteState(r);toast('Прогресс сброшен','bad');switchTab('game');}catch(e){toast(e.message,'bad');}});
+  $('resetBtn').addEventListener('click',async()=>{if(!confirm('Точно сбросить весь прогресс? Это действие необратимо.'))return;try{const r=await gameApi('reset_progress');applyRemoteState(r);toast('Прогресс сброшен','bad');switchTab('game');}catch(e){toast(friendlyError(e, 'action'),'bad');}});
   $('promoInput').addEventListener('keydown',e=>{if(e.key==='Enter')activatePromo();});
-  setInterval(tick,15000);setTimeout(updateTabScrollHint,300);
+  setInterval(tick,15000);setInterval(refreshClickSpeed,150);setTimeout(updateTabScrollHint,300);
 }
 async function afterOnlineLogin(){
   const {data:profile,error}=await hltvSupabase.from('profiles').select('nickname,must_change_password').eq('id',hltvUser.id).single();
-  if(error){showAuth();authMessage('Не удалось загрузить профиль: '+error.message);return;}
+  if(error){showAuth();authMessage('Не удалось загрузить профиль. Попробуйте войти позже.');return;}
   hltvUser.user_metadata=Object.assign({},hltvUser.user_metadata,{nickname:profile.nickname});
   if(profile.must_change_password){showAuth();document.getElementById('authLoginFields').style.display='none';document.getElementById('authChangeFields').style.display='block';authMessage('Администратор выдал временный пароль. Установи постоянный пароль.',false);return;}
   showGame();await init();

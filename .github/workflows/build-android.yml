@@ -1,4 +1,4 @@
-name: Build HLTV Clicker Android APK
+name: Build HLTV CLICKER 2.0 Android APK
 
 on:
   workflow_dispatch:
@@ -30,6 +30,13 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Generate HLTV CLICKER 2.0 launcher icon
+        run: npx capacitor-assets generate --android
+
+      - name: Set Android app version
+        run: |
+          sed -i -E 's/versionCode [0-9]+/versionCode 2/; s/versionName "[^"]+"/versionName "2.0"/' android/app/build.gradle
+
       - name: Copy web app into Android project
         run: npx cap sync android
 
@@ -46,7 +53,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: HLTV-CLICKER-ONLINE-debug-apk
+          name: HLTV-CLICKER-2.0-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

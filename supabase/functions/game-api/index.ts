@@ -198,14 +198,13 @@ Deno.serve(async (req) => {
   const team=(id:string)=>allTeams(s).find((t:any)=>t.id===id);
   if(action==='get_state') { /* state accrued above */ }
   else if(action==='click_batch') {
-    const count=Math.max(1,Math.min(20,Math.floor(Number(body.count)||1)));
-    const now=Date.now(); const elapsed=s.lastClickAt?Math.max(0,(now-s.lastClickAt)/1000):1;
-    const allowed=Math.max(1,Math.min(20,Math.floor(elapsed*12)+1));
-    const accepted=Math.min(count,allowed);
+    // Скорость кликов не ограничивается. Пакет ограничен только техническим
+    // максимумом, чтобы один запрос не мог случайно перегрузить обработчик.
+    const count=Math.max(1,Math.min(1000,Math.floor(Number(body.count)||1)));
+    const accepted=count;
     const t=activeTeam(s); if(!t) return json({error:'Нет активной команды'},400);
     const gain=t.click*mult(s,t)*accepted;
-    s.coins+=gain; s.lifetimeEarned+=gain; s.daily.earned+=gain; s.lifetimeClicks+=accepted; s.daily.clicks+=accepted; s.lastClickAt=now;
-    message=accepted<count?'Часть кликов ограничена сервером.':'';
+    s.coins+=gain; s.lifetimeEarned+=gain; s.daily.earned+=gain; s.lifetimeClicks+=accepted; s.daily.clicks+=accepted; s.lastClickAt=Date.now();
     transaction={type:'click',amount:gain,details:{accepted_clicks:accepted}};
   }
   else if(action==='buy_team') {

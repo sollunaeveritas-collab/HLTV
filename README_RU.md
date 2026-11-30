@@ -1,66 +1,34 @@
-# HLTV CLICKER ONLINE — готовый онлайн-проект
+# HLTV CLICKER ONLINE — Android APK через GitHub Actions
 
-Проект настроен на Supabase:
-- Project URL: `https://bouzdqjezbqcqkmlruam.supabase.co`
-- Используется предоставленный Publishable Key в `supabase-config.js` (это публичный клиентский ключ, не секрет).
-- Вход и регистрация по никнейму/паролю. Технический email генерируется внутри приложения и игроку не показывается.
-- Пароли обрабатывает Supabase Auth; открытые пароли не записываются в таблицы.
-- Баланс и игровой прогресс изменяются серверной Edge Function `game-api`, а не напрямую из браузера/localStorage.
-- Сохранены исходные команды, цены, редкости, клики, авто-доход, улучшения, коллекция, задания, достижения, промокоды и локальный интерфейс.
-- Админ-панель доступна только UUID, внесённым в `admin_users`. Старый промокод `adminpanel67` больше не выдаёт административные права: это исправлено ради безопасности.
-- Сброс пароля игрока — Edge Function `admin-reset-password`; администратор получает временный пароль, игрок обязан заменить его при следующем входе.
+Это Android-оболочка Capacitor для веб-версии HLTV Clicker Online. Игровая страница и `supabase-config.js` лежат в `www/`. URL и Publishable Key уже указаны в конфигурации клиента.
 
-## Важно: что означает «готово»
-Исходный проект полностью подготовлен и уже содержит ваши URL и Publishable Key. Однако я не имею доступа к секретному ключу проекта и не могу выполнить миграции или развернуть Edge Functions в вашем Supabase от имени владельца. Поэтому для запуска требуется один раз выполнить шаги ниже в Supabase Dashboard. Не публикуйте `service_role`/Secret key и не присылайте его в чат.
+## Как получить APK только с телефона
 
-## Установка в Supabase (делается один раз)
+1. Распакуйте архив.
+2. Откройте свой GitHub-репозиторий в браузере.
+3. Загрузите **содержимое** этой папки в корень репозитория, включая скрытую папку `.github/workflows/`. В корне должны быть `package.json`, `capacitor.config.json`, `www/` и `.github/`.
+4. Сделайте Commit changes в ветку `main` (или `master`).
+5. Откройте вкладку **Actions** репозитория.
+6. Выберите **Build HLTV Clicker Android APK** и нажмите **Run workflow**, если сборка не запустилась автоматически после Commit.
+7. Дождитесь зелёного статуса. Откройте завершённый запуск и внизу раздел **Artifacts**.
+8. Скачайте `HLTV-CLICKER-ONLINE-debug-apk.zip`, распакуйте его и установите `app-debug.apk` на Android. При запросе разрешите установку из этого источника.
 
-### 1. Настройки Auth
-В Supabase Dashboard откройте Authentication → Sign In / Providers → Email:
-- включите Email provider;
-- выключите Confirm email (игроки не вводят настоящую почту; используется технический адрес `nickname@hltv-clicker.local`).
+## Важно
 
-### 2. Выполнить SQL
-Откройте SQL Editor и по очереди вставьте целиком:
-1. `supabase/migrations/001_online_accounts.sql`
-2. `supabase/migrations/002_online_game.sql`
+- GitHub Actions автоматически создаёт Android Gradle-проект Capacitor и собирает **debug APK**. Это тестовая устанавливаемая сборка, не подписанный релиз для Google Play.
+- Для последующих обновлений заменяйте файлы в `www/` и запускайте workflow заново.
+- Не добавляйте в репозиторий Supabase Secret/service_role key. В приложении допустим только Publishable/anon key.
+- Эта Android-оболочка не заменяет настройку Supabase. Для реальной онлайн-игры сначала должны быть применены SQL-миграции и развёрнуты Edge Functions согласно `README_ONLINE_RU.md`.
+- APK не проверен запуском на физическом устройстве. После сборки нужно проверить установку, вход, регистрацию и игровые действия.
 
-### 3. Развернуть Edge Functions
-В Dashboard откройте Edge Functions и создайте две функции с точными именами:
-- `game-api` — содержимое `supabase/functions/game-api/index.ts`
-- `admin-reset-password` — содержимое `supabase/functions/admin-reset-password/index.ts`
+## Структура
 
-Для обеих функций установите секреты (Dashboard → Edge Functions → Secrets):
-- `SUPABASE_URL` = URL проекта
-- `SUPABASE_SERVICE_ROLE_KEY` = Secret/service_role key из Project Settings → API Keys (хранить только в Supabase Secrets)
-
-Если в среде проекта доступен `SUPABASE_ANON_KEY`, его можно оставить, но эта версия функций использует серверный service client для проверки JWT и не требует его.
-Оставьте JWT verification включённой для обеих функций.
-
-### 4. Создать первого администратора
-1. Откройте приложение через сайт/локальный сервер после установки SQL и функций.
-2. Зарегистрируйте свой аккаунт с никнеймом и паролем (минимум 8 символов).
-3. В Supabase → Authentication → Users скопируйте UUID своего пользователя.
-4. В SQL Editor выполните, заменив UUID:
-
-```sql
-insert into public.admin_users(user_id)
-values ('ВСТАВЬТЕ-UUID-СЮДА')
-on conflict (user_id) do nothing;
+```text
+.github/workflows/build-android.yml
+www/index.html
+www/supabase-config.js
+package.json
+capacitor.config.json
+README_RU.md
+README_ONLINE_RU.md
 ```
-
-После обновления состояния админ-вкладка появится автоматически. Не добавляйте других пользователей в `admin_users`, если не хотите дать им админские права.
-
-## Загрузка в GitHub
-Загрузите содержимое архива в корень репозитория, сохранив папку `supabase/` и файл `supabase-config.js`.
-Для GitHub Pages можно включить Pages на ветке `main`, папка `/ (root)`. Для Vercel достаточно импортировать репозиторий как статический сайт.
-
-## Сборка Android
-В исходном APK используется сторонняя WebView-оболочка; Android Gradle-проект/ключ подписи в архиве отсутствуют. Этот пакет готовит онлайн-версию сайта. Чтобы выпустить подписанный APK, понадобится исходный Android/Capacitor-проект или пересборка в вашей оболочке с новым `assets/www/index.html` и `supabase-config.js`. Простая замена файлов внутри APK нарушит подпись.
-
-## Ограничения/заметки
-- Время ежедневного сброса заданий — 00:00 UTC.
-- Авто-доход начисляется сервером при обращении к игре, максимум за 8 часов отсутствия (как в исходной игре).
-- Клики отправляются пачками и ограничиваются сервером до 12 кликов/сек в среднем.
-- Состояние хранится в JSONB на пользователя, но клиент не имеет прав на прямую запись.
-- История значимых транзакций сохраняется в `game_transactions`.

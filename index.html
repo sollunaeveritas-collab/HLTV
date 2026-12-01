@@ -536,6 +536,9 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
 .admin-subpanel{display:none}.admin-subpanel.active{display:block}
 .account-settings .btn{min-width:92px}
 @media(min-width:520px){.admin-subtabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Global chat */
+.chat-shell{max-width:900px;margin:0 auto}.chat-messages{height:min(58vh,560px);min-height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:16px;background:rgba(0,0,0,.12)}.chat-message{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.055);overflow-wrap:anywhere}.chat-message.mine{border:1px solid var(--accent,rgba(255,60,80,.45))}.chat-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;opacity:.7;margin-bottom:5px}.chat-text{white-space:pre-wrap;line-height:1.4}.chat-compose{display:flex;gap:8px;margin-top:10px}.chat-compose input{flex:1;min-width:0}.chat-status{font-size:12px;opacity:.65;margin:8px 2px}.chat-admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.chat-admin-actions .btn{font-size:12px;padding:6px 9px}.chat-muted-badge{display:inline-block;margin-top:7px;padding:4px 8px;border-radius:8px;background:rgba(255,170,0,.13);font-size:11px;color:#ffca66}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
@@ -582,6 +585,7 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
       <button data-tab="promo">🎁 Промокоды</button>
       <button data-tab="settings">⚙️ Настройки</button>
       <button data-tab="rating">🏆 Топ-10</button>
+      <button data-tab="chat">💬 Чат</button>
       <button data-tab="admin" id="adminTabBtn" class="admin-tab" style="display:none">🛠 Админ</button>
     </nav>
     <div class="tabs-fade left hidden" id="tabsFadeL"></div>
@@ -675,6 +679,16 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
       <div class="section-title">Аккаунт</div>
       <div class="settings-box glass account-settings">
         <div class="settings-row"><div class="sr-body"><div class="sr-title" id="settingsAccountName">Игрок</div><div class="sr-desc">Текущий аккаунт HLTV CLICKER</div></div><button id="logoutBtn" class="btn primary" type="button">Выйти</button></div>
+      </div>
+    </section>
+
+    <!-- GLOBAL CHAT -->
+    <section class="tab-panel" id="panel-chat">
+      <div class="chat-shell">
+        <div class="section-title">💬 Общий чат</div>
+        <div class="chat-messages" id="chatMessages"><div class="empty">Загрузка сообщений…</div></div>
+        <div class="chat-status" id="chatStatus">Сообщения обновляются автоматически.</div>
+        <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Напиши сообщение…"><button class="btn primary" type="submit">Отправить</button></form>
       </div>
     </section>
 
@@ -1494,6 +1508,45 @@ function initCpsToggle(){
   });}
 }
 
+let chatPollTimer=null;
+let chatAdminMode=false;
+let chatMutedUsers=[];
+function renderChatMessages(messages){
+  const box=$('chatMessages'); if(!box)return;
+  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<70;
+  const myId=hltvUser?.id;
+  const muteMap=new Map((chatMutedUsers||[]).map(m=>[m.user_id,m]));
+  box.innerHTML=(messages||[]).map(m=>{
+    const mute=muteMap.get(m.user_id);
+    const controls=chatAdminMode&&m.user_id!==myId?`<div class="chat-admin-actions"><button class="btn del" type="button" onclick="adminDeleteChatMessage(${Number(m.id)})">🗑 Удалить</button>${mute?`<button class="btn ghost" type="button" onclick="adminChatMute('${esc(m.user_id)}',0)">🔊 Снять мут</button>`:`<button class="btn ghost" type="button" onclick="adminChatMute('${esc(m.user_id)}',60)">🔇 Мут</button>`}</div>`:'';
+    const muted=mute?`<span class="chat-muted-badge">${mute.muted_until?'Мут до '+new Date(mute.muted_until).toLocaleString('ru-RU'):'Бессрочный мут'}</span>`:'';
+    return `<div class="chat-message ${m.user_id===myId?'mine':''}"><div class="chat-meta"><b>${esc(m.nickname||'Игрок')}</b><span>${new Date(m.created_at).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</span></div><div class="chat-text">${esc(m.message||'')}</div>${muted}${controls}</div>`;
+  }).join('')||'<div class="empty">Пока сообщений нет. Будь первым!</div>';
+  if(nearBottom)box.scrollTop=box.scrollHeight;
+}
+async function loadChat(silent=true){
+  try{const r=await gameApi('chat_list');chatAdminMode=!!r.isAdmin;chatMutedUsers=r.mutedUsers||[];renderChatMessages(r.messages||[]);$('chatStatus').textContent='Общий чат · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
+  catch(e){if(!silent)$('chatStatus').textContent=friendlyError(e,'chat');}
+}
+async function adminDeleteChatMessage(id){if(!confirm('Удалить это сообщение?'))return;try{await gameApi('admin_chat_delete',{id});await loadChat(true);toast('Сообщение удалено','good');}catch(e){toast(friendlyError(e,'action'),'bad');}}
+async function adminChatMute(userId,minutes){
+  if(minutes===0){if(!confirm('Снять мут с игрока?'))return;}
+  else {const choice=prompt('Срок мута в минутах:\n10 — 10 минут\n60 — 1 час\n1440 — 24 часа\n10080 — 7 дней\n-1 — навсегда','60');if(choice===null)return;minutes=Number(choice);if(![10,60,1440,10080,-1].includes(minutes)){toast('Неверный срок мута','bad');return;}}
+  const reason=minutes===0?'':(prompt('Причина мута (необязательно):','')||'');
+  try{const r=await gameApi('admin_chat_mute',{user_id:userId,minutes,reason});toast(r.message,'good');await loadChat(true);}catch(e){toast(friendlyError(e,'action'),'bad');}
+}
+async function sendChatMessage(){
+  const input=$('chatInput'),button=$('chatForm')?.querySelector('button');const message=(input?.value||'').trim();if(!message)return;
+  if(button)button.disabled=true;
+  try{await gameApi('chat_send',{message});input.value='';await loadChat(true);}
+  catch(e){$('chatStatus').textContent=friendlyError(e,'chat');}
+  finally{if(button)button.disabled=false;input?.focus();}
+}
+function initChat(){
+  const form=$('chatForm');if(form&&!form.dataset.bound){form.dataset.bound='1';form.addEventListener('submit',e=>{e.preventDefault();sendChatMessage();});}
+  loadChat();if(chatPollTimer)clearInterval(chatPollTimer);chatPollTimer=setInterval(()=>{if($('panel-chat')?.classList.contains('active'))loadChat(true);},5000);
+}
+
 function switchTab(name){
   document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
   const btn = document.querySelector('.tabs button[data-tab="' + name + '"]');
@@ -1513,6 +1566,7 @@ function switchTab(name){
   if (name === 'promo') renderPromoHistory();
   if (name === 'settings'){initCpsToggle();initAutoclick();}
   if (name === 'rating') loadLeaderboard();
+  if (name === 'chat') { initChat(); }
   if (name === 'admin'){switchAdminPanel('players');adminLoadPlayers();}
 
   setTimeout(updateTabScrollHint, 200);

@@ -1165,7 +1165,7 @@ function renderActiveCard(){
   if (!t){
     card.style.setProperty('--glow', 'rgba(var(--accent-rgb),.2)');
     card.style.borderColor = 'var(--line-strong)';
-    $('ccLogo').textContent = '?';
+    $('ccLogo').replaceChildren(document.createTextNode('?'));
     $('ccLogo').style.background = 'linear-gradient(135deg,#3a2026,#1a1014)';
     $('ccLogo').style.borderColor = 'rgba(var(--accent-rgb),.3)';
     $('ccName').textContent = 'Нет активной команды';
@@ -1178,9 +1178,24 @@ function renderActiveCard(){
   card.style.borderColor = R.color + '66';
 
   const logo = $('ccLogo');
-  logo.textContent = t.tag;
+  logo.replaceChildren();
   logo.style.background = R.grad;
   logo.style.borderColor = R.color;
+  if (t.image_url) {
+    const avatar = document.createElement('img');
+    avatar.src = t.image_url;
+    avatar.alt = t.name || t.tag || 'Аватар команды';
+    avatar.loading = 'eager';
+    avatar.decoding = 'async';
+    avatar.referrerPolicy = 'no-referrer';
+    avatar.style.cssText = 'position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block';
+    avatar.onerror = () => {
+      logo.replaceChildren(document.createTextNode(t.tag || '?'));
+    };
+    logo.appendChild(avatar);
+  } else {
+    logo.textContent = t.tag || '?';
+  }
 
   $('ccName').textContent = t.name;
   $('ccLevel').textContent = 'Уровень ' + state.teams[t.id].level;

@@ -711,6 +711,7 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
         <div class="section-title">Все команды</div><div id="adminTeamList"></div>
         <div class="section-title">Добавить команду</div><div class="admin-box glass">
           <div class="row2"><input id="ntTag" placeholder="Тег (NAVI)" maxlength="6"><input id="ntName" placeholder="Название"></div>
+          <label class="field-label">Аватар команды<input id="ntImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
           <select id="ntRarity"><option value="common">Обычная</option><option value="rare">Редкая</option><option value="epic">Эпическая</option><option value="legendary">Легендарная</option><option value="mythic">Мифическая</option></select>
           <div class="row3"><input id="ntCost" type="number" placeholder="Цена" min="0"><input id="ntClick" type="number" step="0.1" placeholder="Клик" min="0"><input id="ntAuto" type="number" step="0.1" placeholder="Авто/сек" min="0"></div>
           <button class="btn green full" onclick="adminAddTeam()">➕ Добавить команду</button>
@@ -756,43 +757,7 @@ const RARITY = {
   mythic:    {name:'Мифическая',  color:'#ff2740', grad:'linear-gradient(135deg,#a8001c,#3a0008)'}
 };
 
-const BASE_TEAMS = [
-  // common
-  {id:'bubal',        tag:'BBL',  name:'BUBAL',                  rarity:'common',    cost:0,             click:1,            auto:0.1},
-  {id:'magic',        tag:'MGC',  name:'magic',                  rarity:'common',    cost:100,           click:3,            auto:0.3},
-  {id:'highlights',   tag:'HL',   name:'Highlights Gaming',      rarity:'common',    cost:600,           click:8,            auto:0.9},
-  {id:'eclipse',      tag:'ECL',  name:'Eclipse Project',        rarity:'common',    cost:2500,          click:20,           auto:2.2},
-  {id:'purple',       tag:'PD',   name:'Purple Division',        rarity:'common',    cost:9000,          click:50,           auto:5},
-  {id:'clientmod',    tag:'CM',   name:'Client Mod',             rarity:'common',    cost:30000,         click:120,          auto:12},
-  {id:'hvst',         tag:'HVST', name:'HVST Esports',           rarity:'common',    cost:90000,         click:280,          auto:28},
-  {id:'godlike',      tag:'GL',   name:'GodLike',                rarity:'common',    cost:250000,        click:620,          auto:60},
-
-  // rare
-  {id:'academyfalcons', tag:'AF', name:'Academy Falcons',        rarity:'rare',      cost:650000,        click:1300,         auto:120},
-  {id:'drx',          tag:'DRX',  name:'DRX TEAM',               rarity:'rare',      cost:1600000,       click:2800,         auto:250},
-  {id:'evolution',    tag:'EVO',  name:'Evolution',              rarity:'rare',      cost:4000000,       click:6000,         auto:520},
-  {id:'memento',      tag:'MEM',  name:'MEMENTO MORE',           rarity:'rare',      cost:9500000,       click:13000,        auto:1100},
-  {id:'wildcard',     tag:'WC',   name:'WildCard | WC',          rarity:'rare',      cost:22000000,      click:28000,        auto:2300},
-  {id:'imperial',     tag:'IMP',  name:'Imperial Esports',       rarity:'rare',      cost:50000000,      click:60000,        auto:4800},
-
-  // epic
-  {id:'parivision',   tag:'PAR',  name:'PARIVISION',             rarity:'epic',      cost:110000000,     click:130000,       auto:10000},
-  {id:'aurora',       tag:'AUR',  name:'Aurora Gaming',          rarity:'epic',      cost:240000000,     click:280000,       auto:21000},
-  {id:'heroic',       tag:'HER',  name:'Heroic Gaming',          rarity:'epic',      cost:520000000,     click:600000,       auto:44000},
-  {id:'big',          tag:'BIG',  name:'BIG',                    rarity:'epic',      cost:1100000000,    click:1300000,      auto:92000},
-  {id:'furia',        tag:'FUR',  name:'Furia',                  rarity:'epic',      cost:2400000000,    click:2800000,      auto:190000},
-
-  // legendary
-  {id:'virtuspro',    tag:'VP',   name:'VIRTUS PRO',             rarity:'legendary', cost:5200000000,    click:6000000,      auto:400000},
-  {id:'astralis',     tag:'AST',  name:'Astralis',               rarity:'legendary', cost:11000000000,   click:13000000,     auto:850000},
-  {id:'navi',         tag:'NAVI', name:'Navi',                   rarity:'legendary', cost:24000000000,   click:28000000,     auto:1800000},
-  {id:'g2',           tag:'G2',   name:'G2 Esports',             rarity:'legendary', cost:52000000000,   click:60000000,     auto:3800000},
-  {id:'vitality',     tag:'VIT',  name:'Vitality',               rarity:'legendary', cost:110000000000,  click:130000000,    auto:8000000},
-
-  // mythic — самые редкие
-  {id:'spirit',       tag:'SPR',  name:'Team Spirit',            rarity:'mythic',    cost:240000000000,  click:280000000,    auto:17000000},
-  {id:'falcons',      tag:'FLC',  name:'Falcons',                rarity:'mythic',    cost:600000000000,  click:700000000,    auto:40000000}
-];
+const BASE_TEAMS = [];
 
 const DAILY_QUESTS = [
   {id:'clicks',   icon:'👆', field:'clicks',   goal:250,   text:'Сделай 250 кликов по команде',        reward:600},
@@ -801,26 +766,7 @@ const DAILY_QUESTS = [
   {id:'buys',     icon:'🛒', field:'buys',     goal:2,     text:'Купи 2 новые команды',                reward:2600}
 ];
 
-const ACHIEVEMENTS = [
-  {id:'first',    icon:'🩸', name:'Первая кровь',        desc:'Сделай первый клик',                    reward:50,      check:s=>s.lifetimeClicks>=1},
-  {id:'cl100',    icon:'👆', name:'Разминка',            desc:'Сделай 100 кликов',                     reward:200,     check:s=>s.lifetimeClicks>=100},
-  {id:'cl1k',     icon:'🔫', name:'Палец-пулемёт',       desc:'Сделай 1 000 кликов',                   reward:1200,    check:s=>s.lifetimeClicks>=1000},
-  {id:'cl10k',    icon:'💥', name:'Клик-машина',         desc:'Сделай 10 000 кликов',                  reward:12000,   check:s=>s.lifetimeClicks>=10000},
-  {id:'buy3',     icon:'📋', name:'Менеджер',            desc:'Купи 3 команды',                        reward:600,     check:()=>ownedCount()>=3},
-  {id:'buy7',     icon:'🔎', name:'Скаут',               desc:'Купи 7 команд',                         reward:6000,    check:()=>ownedCount()>=7},
-  {id:'buyall',   icon:'👑', name:'Династия',            desc:'Собери все команды',                    reward:2000000, check:()=>{const a=allTeams();return a.length>0&&a.every(t=>isOwned(t.id));}},
-  {id:'lvl5',     icon:'🎯', name:'Тренер',              desc:'Улучши любую команду до 5 уровня',      reward:900,     check:()=>maxLevel()>=5},
-  {id:'lvl10',    icon:'📈', name:'Аналитик',            desc:'Улучши любую команду до 10 уровня',     reward:6000,    check:()=>maxLevel()>=10},
-  {id:'lvl25',    icon:'🏅', name:'Легендарный состав',  desc:'Улучши любую команду до 25 уровня',     reward:150000,  check:()=>maxLevel()>=25},
-  {id:'earn1m',   icon:'💰', name:'Миллионер',           desc:'Заработай 1 000 000 монет',             reward:25000,   check:s=>s.lifetimeEarned>=1e6},
-  {id:'earn1b',   icon:'💎', name:'Магнат',              desc:'Заработай 1 000 000 000 монет',         reward:6000000, check:s=>s.lifetimeEarned>=1e9},
-  {id:'auto100',  icon:'⚡', name:'Автоматизация',       desc:'Достигни 100 монет/сек',                reward:6000,    check:()=>autoIncome()>=100},
-  {id:'auto10k',  icon:'🏭', name:'Конвейер',            desc:'Достигни 10 000 монет/сек',             reward:250000,  check:()=>autoIncome()>=10000},
-  {id:'rare',     icon:'🔵', name:'Редкий скаут',        desc:'Открой редкую команду',                 reward:1200,    check:()=>hasRarity('rare')},
-  {id:'epic',     icon:'🟣', name:'Эпический скаут',     desc:'Открой эпическую команду',              reward:12000,   check:()=>hasRarity('epic')},
-  {id:'leg',      icon:'🟠', name:'Легендарный скаут',   desc:'Открой легендарную команду',            reward:120000,  check:()=>hasRarity('legendary')},
-  {id:'myth',     icon:'🔴', name:'Мифический скаут',    desc:'Открой мифическую команду',             reward:1200000, check:()=>hasRarity('mythic')}
-];
+const ACHIEVEMENTS = []; // Achievement definitions are loaded from Supabase.
 
 /* =========================================================
    ПРОМОКОДЫ (ОБНОВЛЕННЫЙ СПИСОК)
@@ -1237,7 +1183,7 @@ function renderShop(){
     const can = state.coins >= t.cost;
     return `<div class="tcard" style="--rc:${R.color}">
       <div class="tc-top">
-        <div class="tc-logo" style="background:${R.grad};border-color:${R.color}">${esc(t.tag)}</div>
+        <div class="tc-logo" style="background:${R.grad};border-color:${R.color}">${t.image_url?`<img src="${esc(t.image_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:esc(t.tag)}</div>
         <div class="tc-info">
           <div class="tc-name">${esc(t.name)}</div>
           <div class="tc-rar">${R.name}</div>
@@ -1275,7 +1221,7 @@ function renderCollection(){
     return `<div class="tcard ${isActive?'active-team':''}" style="--rc:${R.color}">
       ${isActive ? '<div class="tag-active">АКТИВНА</div>' : ''}
       <div class="tc-top">
-        <div class="tc-logo" style="background:${R.grad};border-color:${R.color}">${esc(t.tag)}</div>
+        <div class="tc-logo" style="background:${R.grad};border-color:${R.color}">${t.image_url?`<img src="${esc(t.image_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:esc(t.tag)}</div>
         <div class="tc-info">
           <div class="tc-name">${esc(t.name)}</div>
           <div class="tc-rar">${R.name}</div>
@@ -1315,7 +1261,7 @@ function renderUpgrade(){
     const gain = Math.round((nextMult / curMult - 1) * 100);
     box.innerHTML = `<div class="up-card glass" style="--rc:${R.color}">
       <div class="tc-top">
-        <div class="tc-logo" style="background:${R.grad};border-color:${R.color}">${esc(t.tag)}</div>
+        <div class="tc-logo" style="background:${R.grad};border-color:${R.color}">${t.image_url?`<img src="${esc(t.image_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:esc(t.tag)}</div>
         <div class="tc-info">
           <div class="tc-name">${esc(t.name)}</div>
           <div class="tc-rar">${R.name} · Уровень ${lvl}</div>
@@ -1346,7 +1292,7 @@ function renderUpgrade(){
     return `<div class="tcard ${isAct?'active-team':''}" style="--rc:${R.color}">
       ${isAct ? '<div class="tag-active">АКТИВНА</div>' : ''}
       <div class="tc-top">
-        <div class="tc-logo" style="background:${R.grad};border-color:${R.color}">${esc(x.tag)}</div>
+        <div class="tc-logo" style="background:${R.grad};border-color:${R.color}">${x.image_url?`<img src="${esc(x.image_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:esc(x.tag)}</div>
         <div class="tc-info">
           <div class="tc-name">${esc(x.name)}</div>
           <div class="tc-rar">${R.name}</div>
@@ -1425,31 +1371,13 @@ function updateQuestBadge(){
 }
 
 function renderAchievements(){
-  const hiddenAchievements = new Set(state.hiddenAchievementIds || []);
-  const builtIn = ACHIEVEMENTS.filter(a => !hiddenAchievements.has(String(a.id))).map(a => {
-    const on = !!state.achievements[a.id];
-    return `<div class="ach ${on ? 'on' : ''}"><div class="a-ico">${a.icon}</div><div class="a-body"><div class="a-name">${esc(a.name)}</div><div class="a-desc">${esc(a.desc)}</div></div><div class="a-rew">${on ? '✔' : '+' + fmt(a.reward) + ' 🪙'}</div></div>`;
-  }).join('');
-  const custom = (state.customAchievements||[]).map(a => { const on=!!a.unlocked; const cur=Math.min(Number(a.progress)||0,Number(a.goal)||1); const pct=Math.min(100,cur/Math.max(1,Number(a.goal))*100); return `<div class="ach ${on?'on':''}"><div class="a-ico">🏅</div><div class="a-body"><div class="a-name">${esc(a.title)}</div><div class="a-desc">${esc(a.description)} · ${fmt(cur)} / ${fmt(a.goal)}</div><div class="q-bar"><div class="q-fill" style="width:${pct}%"></div></div></div><div class="a-rew">${on?'✔':'+'+fmt(a.reward)+' 🪙'}</div></div>`; }).join('');
-  $('achList').innerHTML = builtIn + custom;
+  const rows=state.achievementCatalog||[];
+  const built=rows.map(a=>{const on=!!a.unlocked,cur=Number(a.progress)||0,goal=Math.max(1,Number(a.goal)||1),pct=Math.min(100,cur/goal*100);return `<div class="ach ${on?'on':''}"><div class="a-ico">${esc(a.icon||'🏅')}</div><div class="a-body"><div class="a-name">${esc(a.title)}</div><div class="a-desc">${esc(a.description)} · ${fmt(Math.min(cur,goal))} / ${fmt(goal)}</div><div class="q-bar"><div class="q-fill" style="width:${pct}%"></div></div></div><div class="a-rew">${on?'✔':'+'+fmt(a.reward)+' 🪙'}</div></div>`;}).join('');
+  const custom=(state.customAchievements||[]).map(a=>{const on=!!a.unlocked,cur=Math.min(Number(a.progress)||0,Number(a.goal)||1),pct=Math.min(100,cur/Math.max(1,Number(a.goal))*100);return `<div class="ach ${on?'on':''}"><div class="a-ico">🏅</div><div class="a-body"><div class="a-name">${esc(a.title)}</div><div class="a-desc">${esc(a.description)} · ${fmt(cur)} / ${fmt(a.goal)}</div><div class="q-bar"><div class="q-fill" style="width:${pct}%"></div></div></div><div class="a-rew">${on?'✔':'+'+fmt(a.reward)+' 🪙'}</div></div>`;}).join('');
+  $('achList').innerHTML=built+custom;
 }
 
-function checkAchievements(){
-  let changed = false;
-  for (const a of ACHIEVEMENTS){
-    if (state.achievements[a.id]) continue;
-    let ok = false;
-    try { ok = a.check(state); } catch(e){ ok = false; }
-    if (ok){
-      state.achievements[a.id] = true;
-      state.coins += a.reward;
-      state.lifetimeEarned += a.reward;
-      toast('🎖 Достижение: ' + a.name + ' (+' + fmt(a.reward) + ' 🪙)', 'good');
-      changed = true;
-    }
-  }
-  if (changed){ renderAchievements(); updateHUD(); }
-}
+function checkAchievements(){ /* Achievements are granted by the server from the database catalog. */ }
 
 function renderAll(){
   $('adminTabBtn').style.display = state.adminUnlocked ? '' : 'none';
@@ -1492,13 +1420,7 @@ function tick(){
   const dt = Math.min((now - lastTick) / 1000, 1);
   lastTick = now;
 
-  const inc = autoIncome() * dt;
-  if (inc > 0){
-    state.coins += inc;
-    state.lifetimeEarned += inc;
-    state.daily.earned += inc;
-  }
-
+  // Баланс и авто-доход рассчитываются сервером. Клиент только обновляет отображение.
   updateHUD();
 
   if (now - lastAchCheck > 600){
@@ -1599,14 +1521,6 @@ function init(){
   state = load();
   ensureActive();
 
-  const away = (Date.now() - (state.lastSeen || Date.now())) / 1000;
-  if (away > 60 && autoIncome() > 0){
-    const capped = Math.min(away, 8 * 3600);
-    const gain = autoIncome() * capped;
-    state.coins += gain;
-    state.lifetimeEarned += gain;
-    setTimeout(() => toast('💤 Офлайн-доход: +' + fmt(gain) + ' 🪙', 'good'), 500);
-  }
 
   checkDailyReset();
   renderAll();
@@ -1684,7 +1598,7 @@ function friendlyError(error, action=''){
   if(/session.*expired|jwt|unauthorized|401/.test(raw)) return 'Сессия завершилась. Войдите в аккаунт заново.';
   if(/изменился в другом запросе/.test(raw)) return 'Прогресс обновляется. Повторите действие.';
   if(action==='get_state') return 'Не удалось загрузить игровой профиль. Повторите попытку позже.';
-  if(action==='click_batch') return 'Не удалось сохранить клики. Повторите попытку позже.';
+  if(action==='click_batch') return ''; 
   // Keep technical server/network errors private from ordinary players.
   if(/non-2xx|edge function|500|internal server|function.?error|failed to fetch|network|fetch|offline|connection|not found|does not exist|relation .* missing|permission|forbidden|403|duplicate|already.*exist|rate limit|too many requests/.test(raw)) return 'Повторите попытку позже';
   if(/insufficient|недостаточно/.test(raw)) return 'Недостаточно монет для этого действия.';
@@ -1715,7 +1629,7 @@ async function gameApi(action,payload={},retry=true){
   if(data?.state){state=data.state;ensureActive();}
   return data;
 }
-function applyRemoteState(data){ if(data?.state){state=data.state;ensureActive();} if(data?.customAchievements)state.customAchievements=data.customAchievements; if(data?.customQuests)state.customQuests=data.customQuests; if(data?.state||data?.customAchievements||data?.customQuests)renderAll(); }
+function applyRemoteState(data){ if(data?.state){state=data.state;ensureActive();} if(data?.achievementCatalog)state.achievementCatalog=data.achievementCatalog; if(data?.customAchievements)state.customAchievements=data.customAchievements; if(data?.customQuests)state.customQuests=data.customQuests; if(data?.state||data?.achievementCatalog||data?.customAchievements||data?.customQuests)renderAll(); }
 async function refreshRemoteState(silent=true){
   if(!onlineReady||refreshBusy)return;
   refreshBusy=true;
@@ -1735,7 +1649,7 @@ async function flushClicks(){
   if(!pendingClicks||!onlineReady)return;
   const count=Math.min(20,pendingClicks);pendingClicks-=count;
   try{const r=await gameApi('click_batch',{count});applyRemoteState(r);if(r.message)toast(r.message,'bad');}
-  catch(e){pendingClicks=0;toast(friendlyError(e, 'action'),'bad');}
+  catch(e){pendingClicks+=count;}
   if(pendingClicks&&!clickFlushTimer)clickFlushTimer=setTimeout(flushClicks,350);
 }
 function save(){ /* Progress is persisted by the server after each accepted action. */ }
@@ -1748,8 +1662,15 @@ async function claimQuest(id){try{const r=await gameApi('claim_quest',{id});appl
 async function activatePromo(){const code=($('promoInput').value||'').trim().toLowerCase();if(!code)return;try{const r=await gameApi('activate_promo',{code});$('promoInput').value='';applyRemoteState(r);toast(r.message||'Промокод активирован','good');if(code==='adminpanel67'){if(r.admin){switchTab('admin');}else toast('Этот код не предоставляет права администратора','bad');}}catch(e){toast(friendlyError(e, 'activate_promo'),'bad');}}
 async function adminGiveCoins(){const amount=Number($('adminCoins').value);if(!amount||amount<=0){toast('Введи корректную сумму','bad');return;}try{const r=await gameApi('admin_give_coins',{amount});$('adminCoins').value='';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
 async function adminAddTeam(){
-  const payload={tag:$('ntTag').value.trim(),name:$('ntName').value.trim(),rarity:$('ntRarity').value,cost:Number($('ntCost').value)||0,click:Number($('ntClick').value)||0,auto:Number($('ntAuto').value)||0};
-  try{const r=await gameApi('admin_add_team',payload);$('ntTag').value=$('ntName').value='';$('ntCost').value=$('ntClick').value=$('ntAuto').value='';$('ntRarity').value='common';applyRemoteState(r);toast(r.message,'good');await adminLoadContent('teams');}catch(e){toast(friendlyError(e, 'action'),'bad');}
+  const file=$('ntImage')?.files?.[0]; let imageBase64=null;
+  if(file){if(file.size>2*1024*1024){toast('Изображение должно быть не больше 2 МБ','bad');return;} imageBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});}
+  const payload={tag:$('ntTag').value.trim(),name:$('ntName').value.trim(),rarity:$('ntRarity').value,cost:Number($('ntCost').value)||0,click:Number($('ntClick').value)||0,auto:Number($('ntAuto').value)||0,imageBase64};
+  try{const r=await gameApi('admin_add_team',payload);$('ntTag').value=$('ntName').value='';$('ntCost').value=$('ntClick').value=$('ntAuto').value='';$('ntRarity').value='common';if($('ntImage'))$('ntImage').value='';applyRemoteState(r);toast(r.message,'good');await adminLoadContent('teams');}catch(e){toast(friendlyError(e, 'action'),'bad');}
+}
+async function adminUploadTeamImage(id,input){
+  const file=input?.files?.[0];if(!file)return;if(file.size>2*1024*1024){toast('Изображение должно быть не больше 2 МБ','bad');input.value='';return;}
+  const imageBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+  try{const r=await gameApi('admin_set_team_image',{id,imageBase64});toast(r.message,'good');await refreshRemoteState(true);await adminLoadContent('teams');}catch(e){toast(friendlyError(e,'action'),'bad');}finally{input.value='';}
 }
 async function adminDeleteTeam(id){if(!confirm('Удалить команду «'+(teamById(id)?.name||id)+'» для всех игроков?'))return;try{const r=await gameApi('admin_delete_team',{id});applyRemoteState(r);toast(r.message,'good');await adminLoadContent('teams');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
 
@@ -1769,7 +1690,7 @@ async function adminLoadContent(kind){
   const box=$(target);if(!box)return;box.innerHTML='<div class="empty">Загрузка…</div>';
   try{const r=await adminAction('admin_list_content',{kind});
     if(kind==='achievements')box.innerHTML=(r.items||[]).map(a=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(a.title||a.name)}</div><div class="ar-meta">${esc(a.description||a.rarity||'Достижение')} · ${a.source==='builtin'?'Стандартное':'Добавлено администратором'}</div></div><button class="btn del" onclick="adminDeleteAchievement('${esc(String(a.key))}','${esc(a.source)}')">🗑</button></div>`).join('')||'<div class="empty">Достижений нет</div>';
-    if(kind==='teams')box.innerHTML=(r.items||[]).map(t=>`<div class="admin-row glass"><div class="tc-logo small">${esc(t.tag)}</div><div class="ar-info"><div class="ar-name">${esc(t.name)}</div><div class="ar-meta">${esc(t.rarity)} · клик +${fmt(t.click)} · авто ${fmt(t.auto)}/с</div></div><button class="btn del" onclick="adminDeleteTeam('${esc(t.id)}')">🗑</button></div>`).join('')||'<div class="empty">Команд нет</div>';
+    if(kind==='teams')box.innerHTML=(r.items||[]).map(t=>`<div class="admin-row glass"><div class="tc-logo small">${t.image_url?`<img src="${esc(t.image_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc(t.tag)}</div><div class="ar-info"><div class="ar-name">${esc(t.name)}</div><div class="ar-meta">${esc(t.rarity)} · клик +${fmt(t.click)} · авто ${fmt(t.auto)}/с</div><label class="btn ghost" style="display:inline-flex;margin-top:6px">🖼 ${t.image_url?'Заменить аватар':'Добавить аватар'}<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="adminUploadTeamImage('${esc(t.id)}',this)"></label></div><button class="btn del" onclick="adminDeleteTeam('${esc(t.id)}')">🗑</button></div>`).join('')||'<div class="empty">Команд нет</div>';
     if(kind==='promos')box.innerHTML=(r.items||[]).map(x=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(x.code)}</div><div class="ar-meta">${x.reward_type==='team'?'Команда: '+esc(x.team_rarity):fmt(x.reward)+' монет'} · ${x.activations}/${x.activation_limit||'∞'}</div></div></div>`).join('')||'<div class="empty">Промокодов пока нет</div>';
     if(kind==='quests')box.innerHTML=(r.items||[]).map(x=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(x.title)}</div><div class="ar-meta">${esc(x.description)} · цель ${fmt(x.goal)} · награда ${fmt(x.reward)}</div></div></div>`).join('')||'<div class="empty">Заданий пока нет</div>';
   }catch(e){box.innerHTML='<div class="empty">Не удалось загрузить список. Повторите попытку позже.</div>';}
@@ -1821,7 +1742,7 @@ async function init(){
     });
     card.addEventListener('contextmenu',e=>e.preventDefault());
   }
-  try{const r=await gameApi('get_state');state=r.state;ensureActive();onlineReady=true;}
+  try{const r=await gameApi('get_state');applyRemoteState(r);ensureActive();onlineReady=true;}
   catch(e){renderAll();toast(friendlyError(e,'get_state'),'bad');return;}
   checkDailyReset();renderAll();initAutoclick();
   $('resetBtn').addEventListener('click',async()=>{if(!confirm('Точно сбросить весь прогресс? Это действие необратимо.'))return;try{const r=await gameApi('reset_progress');applyRemoteState(r);toast('Прогресс сброшен','bad');switchTab('game');}catch(e){toast(friendlyError(e, 'action'),'bad');}});

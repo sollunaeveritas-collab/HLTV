@@ -115,14 +115,14 @@ Deno.serve(async (req) => {
     if(!isAdmin) return json({error:'Недостаточно прав'},403);
     const kind=String(body.kind||'');
     if(kind==='achievements') {
-      const [{data:hiddenRows,error:he},{data:built,error:be},{data:custom,error:ce}]=await Promise.all([
+      const [{data:hiddenRows,error:he},{data:builtRows,error:be},{data:custom,error:ce}]=await Promise.all([
         db.from('game_admin_hidden_achievements').select('achievement_key'),
         db.from('game_achievement_catalog').select('achievement_key,title,description').eq('is_active',true).order('created_at'),
         db.from('game_admin_achievements').select('id,title,description,field,goal,reward').eq('is_active',true).order('id')
       ]);
       if(he||be||ce) return json({error:'Не удалось загрузить достижения'},500);
       const hiddenIds=new Set((hiddenRows||[]).map((x:any)=>x.achievement_key));
-      const built=(built||[]).filter((a:any)=>!hiddenIds.has(String(a.achievement_key))).map((a:any)=>({key:String(a.achievement_key),title:a.title,description:a.description,source:'builtin'}));
+      const built=(builtRows||[]).filter((a:any)=>!hiddenIds.has(String(a.achievement_key))).map((a:any)=>({key:String(a.achievement_key),title:a.title,description:a.description,source:'builtin'}));
       const added=(custom||[]).map((a:any)=>({key:String(a.id),title:a.title,description:a.description,source:'custom'}));
       return json({items:[...built,...added]});
     }

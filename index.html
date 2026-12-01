@@ -494,6 +494,46 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(160,20,55,.34),transpar
 .stat{border-radius:13px;background:rgba(255,255,255,.055)}
 #leaderboardList .admin-row{border:1px solid rgba(255,255,255,.08);border-radius:15px;background:rgba(22,27,42,.8)!important}
 @media(max-width:520px){.app{padding-left:11px;padding-right:11px}.topbar{margin:0 -11px}.tabs-wrap{margin:0 -11px}.stat{padding:7px 9px}.logo{font-size:15px}}
+
+/* ===== VIDEO REFERENCE LAYOUT: compact dark neon interface ===== */
+:root{--page-base:#100711;--page-deep:#08060d;--surface:rgba(25,14,28,.84);--surface-2:rgba(37,18,40,.9)}
+body{background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--accent) 15%,#160b19),transparent 58%),linear-gradient(180deg,var(--page-base),var(--page-deep) 78%);background-attachment:fixed}
+.app{max-width:560px;padding:0 8px 36px}
+.topbar{min-height:0;padding:9px 10px 8px;margin:0 -8px;display:flex;flex-wrap:wrap;gap:7px;background:linear-gradient(180deg,color-mix(in srgb,var(--page-deep) 94%,transparent),color-mix(in srgb,var(--page-base) 90%,transparent));border-bottom:1px solid var(--line);box-shadow:0 5px 22px rgba(0,0,0,.4)}
+.brand-lockup{display:flex;align-items:center;gap:8px;min-width:100%;}
+.app-mark{width:30px!important;height:30px!important;border-radius:9px!important}
+.logo{font-size:13px;letter-spacing:1.2px}.logo small{font-size:6px;letter-spacing:2.5px;margin-top:1px}
+.stats{width:100%;display:flex;gap:5px;overflow:hidden}
+.stat{padding:5px 8px;border-radius:10px;font-size:10px;gap:4px;flex:0 1 auto}
+.stat .ico{font-size:11px}.stat.sub b{font-size:10px}
+.tabs-wrap{top:0;margin:0 -8px;background:color-mix(in srgb,var(--page-deep) 94%,transparent);border-bottom:1px solid var(--line)}
+.tabs{gap:5px;padding:7px 8px 9px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{padding:7px 11px;border-radius:7px;font-size:10px;min-height:31px;background:rgba(20,15,25,.75);border-color:rgba(255,255,255,.09);color:#aaa0ad}
+.tabs button.active{background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#350b2b));box-shadow:0 4px 15px color-mix(in srgb,var(--accent) 28%,transparent)}
+.tabs-fade,.tabs-arrow{display:none!important}
+main{padding-top:4px}
+.tab-panel{animation:none}
+.clicker-area{padding:28px 0 12px;min-height:0;align-items:center}
+.click-card{width:min(190px,58vw)!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;border-radius:50%!important;padding:18px!important;gap:5px!important;justify-content:center!important;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--accent) 20%,#2b1724),transparent 68%),linear-gradient(145deg,#241923,#0b0a10)!important;border:1px solid color-mix(in srgb,var(--accent) 30%,#555)!important;box-shadow:0 12px 35px rgba(0,0,0,.6),0 0 28px color-mix(in srgb,var(--accent) 12%,transparent)!important;transform:none!important;transition:none!important}
+.click-card:active{transform:none!important;filter:none!important}
+.click-card::after{border-radius:50%!important;inset:7px}
+.cc-logo{width:70px!important;height:70px!important;border-radius:50%!important;font-size:19px!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:0 6px 20px rgba(0,0,0,.5)!important}
+.cc-name{font-size:13px!important}.cc-level{font-size:8px!important;padding:3px 8px!important}.cc-click{font-size:10px!important}.cc-click b{font-size:14px!important}
+.click-cta,.feature-strip{display:none!important}
+.hint{text-align:center;font-size:9px;line-height:1.5;margin:12px auto 16px;max-width:330px;color:#8f8290}
+.theme-box{margin:8px 0 14px;padding:12px;border-radius:13px;background:linear-gradient(145deg,rgba(35,20,39,.88),rgba(15,10,19,.9));border:1px solid var(--line)}
+.theme-title{font-size:12px;margin-bottom:10px}.theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.theme-btn{min-height:58px!important;border-radius:12px!important;font-size:11px!important;padding:8px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 12%,#24202b),#100f17)!important;border:1px solid rgba(255,255,255,.1)!important}
+.section-title{font-size:12px;margin:14px 2px 9px;letter-spacing:.7px;text-transform:uppercase}
+.grid{gap:7px}.team-card,.shop-card,.glass,.promo-box,.admin-box{border-radius:12px!important}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:12px;margin-top:12px;background:linear-gradient(145deg,rgba(35,20,39,.88),rgba(15,10,19,.9))}
+.settings-row b{display:block;font-size:11px}.settings-row small{display:block;font-size:9px;color:var(--muted);margin-top:3px}
+.switch{position:relative;width:38px;height:21px;flex:0 0 auto}.switch input{opacity:0;width:0;height:0}.switch span{position:absolute;inset:0;border-radius:20px;background:#514653;transition:.2s}.switch span:before{content:'';position:absolute;width:15px;height:15px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}.switch input:checked+span{background:var(--accent)}.switch input:checked+span:before{transform:translateX(17px)}
+.settings-more{font-size:9px;color:#9c8b9b;letter-spacing:1px;margin:18px 4px}
+#accountBar{position:fixed;right:8px;bottom:8px;z-index:90;padding:7px 9px!important;border-radius:10px!important;font-size:10px!important;background:rgba(15,10,18,.94)!important;border:1px solid var(--line)!important}
+#accountBar button{font-size:10px!important;padding:6px 9px!important}
+@media(min-width:600px){.app{max-width:560px}.topbar{padding-left:14px;padding-right:14px}.click-card{width:220px!important}}
+
 </style>
 <style>
 #authGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,rgba(255,39,64,.2),transparent 55%),#050507}
@@ -591,7 +631,22 @@ body{background:radial-gradient(ellipse at 82% 2%,rgba(130,9,29,.28),transparent
 :root[data-custom-theme="1"] .click-cta,:root[data-custom-theme="1"] .auth-action{background:linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#09090d));border-color:color-mix(in srgb,var(--accent) 70%,white 15%);box-shadow:0 10px 28px color-mix(in srgb,var(--accent) 30%,transparent)}
 :root[data-custom-theme="1"] .cc-click b,:root[data-custom-theme="1"] .section-kicker,:root[data-custom-theme="1"] .feature-strip i{color:var(--accent)}
 :root[data-custom-theme="1"] .theme-box,:root[data-custom-theme="1"] .leader-row,:root[data-custom-theme="1"] .leader-error{border-color:color-mix(in srgb,var(--accent) 38%,transparent)}
-:root[data-custom-theme="1"] .theme-btn.active,:root[data-custom-theme="1"] .theme-btn.selected{border-color:var(--accent)!important;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 28%,transparent)}
+ :root[data-custom-theme="1"] .theme-btn.active,:root[data-custom-theme="1"] .theme-btn.selected{border-color:var(--accent)!important;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 28%,transparent)}
+/* FULL THEME: the selected palette recolors the whole app, not only buttons. */
+:root{--page-base:#09070b;--page-deep:#160710;--surface:#171018;--surface-2:#21121b}
+html,body{background:var(--page-base)!important}
+body{background:radial-gradient(ellipse at 50% -12%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 48%),radial-gradient(ellipse at 100% 58%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 42%),linear-gradient(180deg,var(--page-deep),var(--page-base) 58%,var(--page-deep))!important}
+.topbar,.tabs-wrap{background:color-mix(in srgb,var(--page-deep) 88%,#050609)!important;border-color:color-mix(in srgb,var(--accent) 38%,transparent)!important}
+.tabs button.active,.click-cta,.auth-action{background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 58%,var(--page-deep)))!important;border-color:color-mix(in srgb,var(--accent) 72%,white 12%)!important;box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 28%,transparent)!important}
+.click-card{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 23%,transparent),transparent 58%),linear-gradient(145deg,var(--surface-2),var(--page-deep))!important;border-color:color-mix(in srgb,var(--accent) 60%,transparent)!important}
+.click-card:before{background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 58%)!important}
+.theme-box,.glass,.panel,.shop-card,.ach,.admin-row,.tcard,.quest,.leader-row,.leader-error{background:linear-gradient(145deg,var(--surface-2),var(--surface))!important;border-color:color-mix(in srgb,var(--accent) 28%,rgba(255,255,255,.08))!important}
+.auth-card,#accountBar,.toast{background:linear-gradient(145deg,var(--surface-2),var(--page-deep))!important;border-color:color-mix(in srgb,var(--accent) 38%,transparent)!important}
+.auth-input{background:var(--page-base)!important;border-color:color-mix(in srgb,var(--accent) 38%,transparent)!important}
+.cc-logo{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 8%,transparent),0 18px 45px rgba(0,0,0,.65),0 0 42px color-mix(in srgb,var(--accent) 32%,transparent)!important}
+.cc-click b,.section-kicker,.feature-strip i,.stat.cps-stat b{color:var(--accent)!important}
+.theme-btn.active,.theme-btn.selected{border-color:var(--accent)!important;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 30%,transparent)!important}
+.btn.primary,.btn.danger{background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 58%,var(--page-deep)))!important;border-color:color-mix(in srgb,var(--accent) 70%,transparent)!important}
 </style>
 
 </head>
@@ -630,13 +685,14 @@ body{background:radial-gradient(ellipse at 82% 2%,rgba(130,9,29,.28),transparent
   <div class="tabs-wrap">
     <nav class="tabs" id="tabs">
       <button data-tab="game" class="active">🎮 Игра</button>
-      <button data-tab="rating">🏆 Топ-10</button>
       <button data-tab="shop">🛒 Магазин</button>
       <button data-tab="collection">🏆 Коллекция</button>
       <button data-tab="upgrade">⬆️ Улучшение</button>
       <button data-tab="quests">📅 Задания<span class="badge" id="questBadge">0</span></button>
       <button data-tab="achievements">🎖 Достижения</button>
       <button data-tab="promo">🎁 Промокоды</button>
+      <button data-tab="settings">⚙️ Настройки</button>
+      <button data-tab="rating">🏆 Топ-10</button>
       <button data-tab="admin" id="adminTabBtn" class="admin-tab" style="display:none">🛠 Админ</button>
     </nav>
     <div class="tabs-fade left hidden" id="tabsFadeL"></div>
@@ -654,7 +710,6 @@ body{background:radial-gradient(ellipse at 82% 2%,rgba(130,9,29,.28),transparent
           <div class="cc-name" id="ccName">BUBAL</div>
           <div class="cc-level" id="ccLevel">Уровень 1</div>
           <div class="cc-click">Клик: +<b id="ccValue">1</b> 🪙</div>
-          <div class="click-cta"><span class="cta-hand">☝</span><span><b>НАЖИМАЙ</b><small>ЗАРАБАТЫВАЙ МОНЕТЫ</small></span></div>
         </div>
         <div class="float-layer" id="floatLayer"></div>
       </div>
@@ -662,17 +717,6 @@ body{background:radial-gradient(ellipse at 82% 2%,rgba(130,9,29,.28),transparent
       <div class="hint">
         Нажимай на карточку и зарабатывай монеты без задержек.<br>
         Улучшай команды во вкладке «Улучшение».
-      </div>
-      <div class="theme-box">
-        <div class="theme-title">🎨 ЦВЕТОВАЯ ТЕМА</div>
-        <div class="theme-options" id="themeOptions">
-          <button class="theme-btn" data-theme-choice="red">🔴 Красная</button>
-          <button class="theme-btn" data-theme-choice="blue">🔵 Синяя</button>
-          <button class="theme-btn" data-theme-choice="purple">🟣 Фиолетовая</button>
-          <button class="theme-btn" data-theme-choice="green">🟢 Зелёная</button>
-          <button class="theme-btn" data-theme-choice="gold">🟡 Золотая</button>
-          <button class="theme-btn" data-theme-choice="cyan">🩵 Бирюзовая</button>
-        </div>
       </div>
     </section>
 
@@ -718,6 +762,24 @@ body{background:radial-gradient(ellipse at 82% 2%,rgba(130,9,29,.28),transparent
       </div>
       <div class="hint">Промокоды дают бонусы и особые возможности.</div>
       <div id="promoHistory"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="tab-panel" id="panel-settings">
+      <div class="section-title">Настройки</div>
+      <div class="theme-box">
+        <div class="theme-title">🎨 ЦВЕТОВАЯ ТЕМА</div>
+        <div class="theme-options" id="themeOptions">
+          <button class="theme-btn" data-theme-choice="red">🔴 Красная</button>
+          <button class="theme-btn" data-theme-choice="blue">🔵 Синяя</button>
+          <button class="theme-btn" data-theme-choice="purple">🟣 Фиолетовая</button>
+          <button class="theme-btn" data-theme-choice="green">🟢 Зелёная</button>
+          <button class="theme-btn" data-theme-choice="gold">🟡 Золотая</button>
+          <button class="theme-btn" data-theme-choice="cyan">🩵 Бирюзовая</button>
+        </div>
+      </div>
+      <div class="settings-row glass"><div><b>Отображение CPS</b><small>Показывать скорость кликов в шапке</small></div><label class="switch"><input id="cpsToggle" type="checkbox" checked><span></span></label></div>
+      <div class="settings-more"><span>▾ ДОПОЛНИТЕЛЬНО</span></div>
     </section>
 
     <!-- RATING -->
@@ -1601,16 +1663,30 @@ function updateTabScrollHint(){
 const THEME_KEY='hltv_clicker_theme_v1';
 const CUSTOM_THEME_KEY='hltv_clicker_custom_color_v1';
 const THEME_COLORS={red:'#ff3157',blue:'#36a3ff',purple:'#a66bff',green:'#20d69a',gold:'#e7b84b',cyan:'#20cbd6'};
+const THEME_BACKGROUNDS={
+  red:{base:'#09070b',deep:'#160710',surface:'#171018',surface2:'#21121b'},
+  blue:{base:'#050b14',deep:'#071a2b',surface:'#0d1b2b',surface2:'#12263a'},
+  purple:{base:'#0b0712',deep:'#1b0c2b',surface:'#1b1228',surface2:'#29183b'},
+  green:{base:'#050e0b',deep:'#09251b',surface:'#10231b',surface2:'#173327'},
+  gold:{base:'#100d06',deep:'#2b1d08',surface:'#251b0d',surface2:'#352710'},
+  cyan:{base:'#041014',deep:'#08272b',surface:'#0d2227',surface2:'#123239'}
+};
 function setAccentColor(hex){
   if(!/^#[0-9a-fA-F]{6}$/.test(hex))return;
-  const root=document.documentElement;root.style.setProperty('--accent',hex);root.style.setProperty('--accent2',hex);root.style.setProperty('--line',hex+'33');root.style.setProperty('--line-strong',hex+'88');root.style.setProperty('--glow',hex+'55');root.setAttribute('data-custom-theme','1');
+  const root=document.documentElement;root.style.setProperty('--accent',hex);root.style.setProperty('--accent2',hex);root.style.setProperty('--line',hex+'44');root.style.setProperty('--line-strong',hex+'99');root.style.setProperty('--glow',hex+'55');
+  root.style.setProperty('--page-base',`color-mix(in srgb, ${hex} 10%, #080a10)`);
+  root.style.setProperty('--page-deep',`color-mix(in srgb, ${hex} 24%, #080a10)`);
+  root.style.setProperty('--surface',`color-mix(in srgb, ${hex} 13%, #11141d)`);
+  root.style.setProperty('--surface-2',`color-mix(in srgb, ${hex} 19%, #171a24)`);
+  root.setAttribute('data-custom-theme','1');
   const picker=$('customThemeColor');if(picker)picker.value=hex;
 }
 function applyTheme(name){
   const allowed=['red','blue','purple','green','gold','cyan'];
-  const theme=allowed.includes(name)?name:'red';
-  document.documentElement.removeAttribute('data-custom-theme');
-  if(theme==='red')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',theme);
+  const theme=allowed.includes(name)?name:'red', root=document.documentElement, palette=THEME_BACKGROUNDS[theme];
+  root.removeAttribute('data-custom-theme');root.setAttribute('data-theme',theme);
+  root.style.setProperty('--page-base',palette.base);root.style.setProperty('--page-deep',palette.deep);root.style.setProperty('--surface',palette.surface);root.style.setProperty('--surface-2',palette.surface2);
+  root.style.setProperty('--accent',THEME_COLORS[theme]);
   try{localStorage.setItem(THEME_KEY,theme);localStorage.removeItem(CUSTOM_THEME_KEY);}catch(e){}
   document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===theme));
   const picker=$('customThemeColor');if(picker)picker.value=THEME_COLORS[theme];
@@ -1626,6 +1702,17 @@ function initThemes(){
   const box=$('themeOptions');if(box)box.addEventListener('click',e=>{const btn=e.target.closest('[data-theme-choice]');if(btn)applyTheme(btn.dataset.themeChoice);});
   $('applyCustomTheme')?.addEventListener('click',applyCustomTheme);
   $('resetCustomTheme')?.addEventListener('click',()=>applyTheme('red'));
+}
+
+function initCpsToggle(){
+  const toggle=$('cpsToggle'); if(!toggle)return;
+  let enabled=true; try{enabled=localStorage.getItem('hltv_show_cps')!=='0';}catch(e){}
+  toggle.checked=enabled;
+  const stat=document.querySelector('.cps-stat'); if(stat)stat.style.display=enabled?'flex':'none';
+  if(!toggle.dataset.bound){toggle.dataset.bound='1';toggle.addEventListener('change',()=>{
+    const show=toggle.checked;try{localStorage.setItem('hltv_show_cps',show?'1':'0');}catch(e){}
+    const el=document.querySelector('.cps-stat');if(el)el.style.display=show?'flex':'none';
+  });}
 }
 
 function switchTab(name){
@@ -1645,6 +1732,7 @@ function switchTab(name){
   if (name === 'quests') renderQuests();
   if (name === 'achievements') renderAchievements();
   if (name === 'promo') renderPromoHistory();
+  if (name === 'settings') initCpsToggle();
   if (name === 'rating') loadLeaderboard();
   if (name === 'admin'){renderAdmin();adminLoadPlayers();}
 
@@ -1733,22 +1821,24 @@ const NICK_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const nickEmail = nick => nick.toLowerCase() + '@hltv-clicker.local';
 function friendlyError(error, action=''){
   const raw=String(error?.message||error||'').toLowerCase();
+  // Player-facing promo messages: never expose database or Edge Function details.
+  if(action==='activate_promo'){
+    if(/уже использован|already.*used|already redeemed/.test(raw)) return 'Этот промокод уже использован';
+    if(/законч|исчерпан|activation.?limit|no activations|inactive|отключён/.test(raw)) return 'Промокод закончился';
+    if(/не существует|не найден|not found|does not exist/.test(raw)) return 'Промокод не существует';
+    return 'Повторите попытку позже';
+  }
   if(/session.*expired|jwt|unauthorized|401/.test(raw)) return 'Сессия завершилась. Войдите в аккаунт заново.';
-  if(/non-2xx|edge function|500|internal server|function.?error/.test(raw)) return 'Не удалось связаться с игровым сервером. Попробуйте ещё раз позже.';
-  if(/failed to fetch|network|fetch|offline|connection/.test(raw)) return 'Нет соединения с сервером. Проверьте интернет.';
-  if(/duplicate|already.*exist|уже существует/.test(raw)) return 'Такая запись уже существует.';
-  if(/not found|does not exist|relation .* missing/.test(raw)) return 'Не найдены необходимые игровые данные. Сообщите об этом администрации.';
-  if(/permission|forbidden|403|not an admin/.test(raw)) return 'У вас недостаточно прав для этого действия.';
+  if(/изменился в другом запросе/.test(raw)) return 'Прогресс обновляется. Повторите действие.';
+  if(action==='get_state') return 'Не удалось загрузить игровой профиль. Повторите попытку позже.';
+  if(action==='click_batch') return 'Не удалось сохранить клики. Повторите попытку позже.';
+  // Keep technical server/network errors private from ordinary players.
+  if(/non-2xx|edge function|500|internal server|function.?error|failed to fetch|network|fetch|offline|connection|not found|does not exist|relation .* missing|permission|forbidden|403|duplicate|already.*exist|rate limit|too many requests/.test(raw)) return 'Повторите попытку позже';
   if(/insufficient|недостаточно/.test(raw)) return 'Недостаточно монет для этого действия.';
   if(/invalid.*password|invalid login|credentials/.test(raw)) return 'Неверный никнейм или пароль.';
-  if(/email.*rate|too many requests|rate limit/.test(raw)) return 'Слишком много запросов. Подождите немного и повторите.';
-  if(/изменился в другом запросе/.test(raw)) return 'Прогресс обновляется. Повторите действие.';
   if(/[а-яё]/i.test(raw)) return String(error?.message||error);
-  if(/промокод/.test(raw)) return 'Не удалось активировать промокод. Проверьте его и попробуйте снова.';
-  if(action==='get_state') return 'Не удалось загрузить игровой профиль. Попробуйте войти позже.';
-  if(action==='click_batch') return 'Не удалось сохранить клики. Проверьте соединение и повторите.';
-  if(action.startsWith('admin_')) return 'Не удалось выполнить действие администратора.';
-  return 'Что-то пошло не так. Попробуйте ещё раз.';
+  if(action.startsWith('admin_')) return 'Не удалось выполнить действие администратора. Повторите попытку позже.';
+  return 'Повторите попытку позже';
 }
 
 function authMessage(message, bad=true){ const el=document.getElementById('authError'); el.textContent=bad&&message?friendlyError(message,'auth'):message||''; el.style.color=bad?'#ff7182':'#2ee88a'; }
@@ -1802,7 +1892,7 @@ async function buyTeam(id){try{const r=await gameApi('buy_team',{id});applyRemot
 async function upgradeTeam(id){try{const r=await gameApi('upgrade_team',{id});applyRemoteState(r);toast(r.message||'Команда улучшена','good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
 async function selectTeam(id){try{const r=await gameApi('select_team',{id});applyRemoteState(r);}catch(e){toast(friendlyError(e, 'action'),'bad');}}
 async function claimQuest(id){try{const r=await gameApi('claim_quest',{id});applyRemoteState(r);toast(r.message||'Награда получена','good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
-async function activatePromo(){const code=($('promoInput').value||'').trim().toLowerCase();if(!code)return;try{const r=await gameApi('activate_promo',{code});$('promoInput').value='';applyRemoteState(r);toast(r.message||'Промокод активирован','good');if(code==='adminpanel67'){if(r.admin){switchTab('admin');}else toast('Этот код не предоставляет права администратора','bad');}}catch(e){toast(friendlyError(e, 'action'),'bad');}}
+async function activatePromo(){const code=($('promoInput').value||'').trim().toLowerCase();if(!code)return;try{const r=await gameApi('activate_promo',{code});$('promoInput').value='';applyRemoteState(r);toast(r.message||'Промокод активирован','good');if(code==='adminpanel67'){if(r.admin){switchTab('admin');}else toast('Этот код не предоставляет права администратора','bad');}}catch(e){toast(friendlyError(e, 'activate_promo'),'bad');}}
 async function adminGiveCoins(){const amount=Number($('adminCoins').value);if(!amount||amount<=0){toast('Введи корректную сумму','bad');return;}try{const r=await gameApi('admin_give_coins',{amount});$('adminCoins').value='';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
 async function adminAddTeam(){
   const payload={tag:$('ntTag').value.trim(),name:$('ntName').value.trim(),rarity:$('ntRarity').value,cost:Number($('ntCost').value)||0,click:Number($('ntClick').value)||0,auto:Number($('ntAuto').value)||0};

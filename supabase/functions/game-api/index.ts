@@ -91,6 +91,62 @@ Deno.serve(async (req) => {
   let body:any={};
   try { body=await req.json(); } catch { return json({error:'Invalid JSON'},400); }
   const action=String(body.action||'');
+  if(action==='chat_list') {
+    const before=String(body.before||'');
+    let query=db.from('game_chat_messages').select('id,user_id,nickname,message,created_at').order('created_at',{ascending:false}).limit(100);
+    if(before) query=query.lt('created_at',before);
+    const {data,error}=await query;
+    if(error) return json({error:'Не удалось загрузить сообщения чата'},500);
+    const messages=(data||[]).reverse();
+    let mutedUsers:any[]=[];
+    if(isAdmin && messages.length) {
+      const ids=[...new Set(messages.map((m:any)=>m.user_id))];
+      const {data:mutes}=await db.from('game_chat_mutes').select('user_id,muted_until,reason').in('user_id',ids);
+      mutedUsers=mutes||[];
+    }
+    return json({messages,mutedUsers,isAdmin});
+  }
+  if(action==='chat_send') {
+    const {data:mute}=await db.from('game_chat_mutes').select('muted_until,reason').eq('user_id',user.id).maybeSingle();
+    if(mute && (!mute.muted_until || new Date(mute.muted_until).getTime()>Date.now())) {
+      const until= mute.muted_until ? new Date(mute.muted_until).toLocaleString('ru-RU') : 'бессрочно';
+      return json({error:`Ты не можешь писать в чат. Мут до: ${until}${mute.reason?' · Причина: '+mute.reason:''}`},403);
+    }
+    if(mute?.muted_until && new Date(mute.muted_until).getTime()<=Date.now()) await db.from('game_chat_mutes').delete().eq('user_id',user.id);
+    const message=String(body.message||'').trim();
+    if(!message) return json({error:'Напиши сообщение'},400);
+    if(message.length>500) return json({error:'Сообщение не должно превышать 500 символов'},400);
+    const {data:last}=await db.from('game_chat_messages').select('created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if(last && Date.now()-new Date(last.created_at).getTime()<1500) return json({error:'Не отправляй сообщения так быстро'},429);
+    const {data:created,error}=await db.from('game_chat_messages').insert({user_id:user.id,nickname:String(profile.nickname||'Игрок').slice(0,20),message}).select('id,user_id,nickname,message,created_at').single();
+    if(error) return json({error:'Не удалось отправить сообщение'},500);
+    return json({message:created});
+  }
+  if(action==='admin_chat_delete') {
+    if(!isAdmin) return json({error:'Недостаточно прав'},403);
+    const id=Number(body.id);
+    if(!Number.isSafeInteger(id)||id<=0) return json({error:'Некорректное сообщение'},400);
+    const {error}=await db.from('game_chat_messages').delete().eq('id',id);
+    if(error) return json({error:'Не удалось удалить сообщение'},500);
+    return json({ok:true,message:'Сообщение удалено'});
+  }
+  if(action==='admin_chat_mute') {
+    if(!isAdmin) return json({error:'Недостаточно прав'},403);
+    const target=String(body.user_id||'');
+    const minutes=Number(body.minutes);
+    const reason=String(body.reason||'').trim().slice(0,200);
+    if(!target || target===user.id) return json({error:'Нельзя выдать мут этому игроку'},400);
+    if(minutes===0) {
+      const {error}=await db.from('game_chat_mutes').delete().eq('user_id',target);
+      if(error) return json({error:'Не удалось снять мут'},500);
+      return json({ok:true,message:'Мут снят'});
+    }
+    if(![10,60,1440,10080,-1].includes(minutes)) return json({error:'Выбери срок мута из списка'},400);
+    const muted_until=minutes===-1?null:new Date(Date.now()+minutes*60000).toISOString();
+    const {error}=await db.from('game_chat_mutes').upsert({user_id:target,muted_until,reason,muted_by:user.id,created_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(error) return json({error:'Не удалось выдать мут'},500);
+    return json({ok:true,message:minutes===-1?'Выдан бессрочный мут':'Мут выдан'});
+  }
   if(action==='leaderboard') {
     const {data:states,error}=await db.from('game_states').select('user_id,state').order('updated_at',{ascending:false}).limit(500);
     if(error) return json({error:error.message},500);
@@ -253,7 +309,7 @@ Deno.serve(async (req) => {
     const claimKey=customId!==null?'custom_'+customId:id;
     if(s.claimed[claimKey]||s.customQuestClaims[claimKey]) return json({error:'Награда уже получена'},409);
     if(Number(s.daily[q.field]||0)<q.goal) return json({error:'Задание ещё не выполнено'},400);
-    const reward=Math.floor(q.reward*(1+s.lifetimeEarned/150000));
+    const reward=Math.floor(Number(q.reward)||0);
     if(customId!==null)s.customQuestClaims[claimKey]=s.dailyDate; else s.claimed[id]=true;
     s.coins+=reward; s.lifetimeEarned+=reward;
     transaction={type:'quest_reward',amount:reward,details:{quest_id:claimKey}}; message='Награда получена: +'+reward+' монет';

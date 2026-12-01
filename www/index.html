@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html lang="ru">
-<!DOCTYPE html>
-<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -504,7 +502,40 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
 .auth-input{display:block;width:100%;margin:10px 0;padding:14px 15px;border-radius:10px;border:1px solid rgba(var(--accent-rgb),.25);background:#10090c;color:#fff;font-size:15px;outline:none}
 .auth-action{width:100%;padding:14px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:white;font-weight:900;font-size:14px;margin-top:8px}
 .auth-switch{width:100%;background:transparent;border:0;color:var(--accent2);padding:14px 5px 0;font-weight:700}.auth-error{min-height:18px;color:#ff7182;font-size:12px;text-align:center;margin-top:10px}.auth-note{font-size:11px;line-height:1.45;color:#9a8489;text-align:center;margin-top:14px}
-#accountBar{display:none;position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1000;padding:8px 11px;border:1px solid rgba(var(--accent-rgb),.3);border-radius:10px;background:#16090e;color:#f4e9ec;font-size:11px}
+
+/* ---------- LEADERBOARD: glass podium cards ---------- */
+.rating-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:18px 0 16px;padding:0 2px}
+.rating-heading>div{min-width:0}
+.section-kicker{font-size:11px;line-height:1.3;font-weight:900;letter-spacing:2.2px;color:var(--muted);margin:0 0 8px}
+.rating-heading .section-title{margin:0;font-size:17px;letter-spacing:1.2px}
+.rating-heading .btn{flex:0 0 auto;min-height:42px;padding:9px 13px;border-radius:12px}
+#leaderboardList{display:flex;flex-direction:column;gap:10px;padding:2px 0 24px}
+.leader-row{position:relative;display:grid;grid-template-columns:42px 46px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:76px;padding:12px 13px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045);overflow:hidden}
+.leader-row:before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent);opacity:.55}
+.leader-row.leader-podium{border-color:rgba(var(--accent-rgb),.38);background:linear-gradient(115deg,rgba(var(--accent-rgb),.15),rgba(255,255,255,.035) 55%,rgba(255,255,255,.015));box-shadow:0 8px 26px rgba(var(--accent-rgb),.09),inset 0 1px 0 rgba(255,255,255,.07)}
+.leader-row.leader-podium:before{width:4px;opacity:1}
+.leader-place{display:flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.055);color:var(--muted);font-size:14px;font-weight:900}
+.leader-podium:nth-child(1) .leader-place{background:linear-gradient(135deg,#f8d66d,#a96b12);color:#241505;font-size:19px}
+.leader-podium:nth-child(2) .leader-place{background:linear-gradient(135deg,#e8edf5,#7d899a);color:#17202b;font-size:18px}
+.leader-podium:nth-child(3) .leader-place{background:linear-gradient(135deg,#e6a16c,#9b512d);color:#2b1308;font-size:18px}
+.leader-avatar{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:radial-gradient(circle at 30% 25%,rgba(var(--accent-rgb),.32),rgba(255,255,255,.045) 70%);color:#fff;font-size:18px;font-weight:900;box-shadow:0 0 16px rgba(var(--accent-rgb),.12);flex:0 0 44px}
+.leader-info{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;line-height:1.2}
+.leader-info b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:14px;font-weight:850}
+.leader-info small{display:block;color:var(--muted);font-size:10px;line-height:1.25;letter-spacing:.25px}
+.leader-row>strong{display:flex;align-items:center;justify-content:flex-end;gap:5px;white-space:nowrap;color:#fff;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.leader-row>strong span{font-size:15px}
+.leader-error{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);text-align:center;color:var(--muted);font-size:13px}
+.leader-error b{color:var(--text);font-size:15px}
+.leader-error .btn{margin-top:3px}
+@media(max-width:380px){.rating-heading{align-items:flex-start;flex-direction:column}.rating-heading .btn{align-self:flex-start}.leader-row{grid-template-columns:34px 40px minmax(0,1fr) auto;gap:8px;padding:10px}.leader-avatar{width:38px;height:38px;flex-basis:38px}.leader-row>strong{font-size:12px}.leader-info b{font-size:13px}}
+
+/* Admin sub-navigation and settings account/automation */
+.admin-subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 18px}
+.admin-subtabs button{border:1px solid var(--line);border-radius:12px;padding:12px 8px;background:rgba(255,255,255,.035);color:var(--muted);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.admin-subtabs button.active{background:linear-gradient(135deg,var(--accent),var(--accent-dark));border-color:var(--accent);color:#fff;box-shadow:0 5px 20px rgba(var(--accent-rgb),.2)}
+.admin-subpanel{display:none}.admin-subpanel.active{display:block}
+.account-settings .btn{min-width:92px}
+@media(min-width:520px){.admin-subtabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
@@ -529,7 +560,6 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
     <div class="auth-note">Пароли защищённо обрабатываются Supabase Auth и не хранятся открытым текстом.</div>
   </div>
 </div>
-<div id="accountBar"><span id="accountName"></span> <button id="logoutBtn" type="button" style="margin-left:8px;background:var(--accent-dark);color:#fff;border:0;border-radius:6px;padding:5px 8px;font-weight:800">ВЫЙТИ</button></div>
 <div class="app" id="gameApp" style="display:none">
 
   <header class="topbar">
@@ -634,8 +664,18 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
         <button class="theme-card" data-theme-choice="orange" style="background:linear-gradient(135deg,#f97316,#9a3412)"><span class="t-check">✓</span><span class="t-name">Оранжевая</span></button>
         <button class="theme-card" data-theme-choice="cyan" style="background:linear-gradient(135deg,#06b6d4,#155e75)"><span class="t-check">✓</span><span class="t-name">Бирюзовая</span></button>
       </div>
+      <div class="section-title">Автоматизация</div>
+      <div class="settings-box glass">
+        <div class="settings-row"><div class="sr-body"><div class="sr-title">Автоматизация ввода</div><div class="sr-desc">Автоматически нажимает 5 раз в секунду, пока приложение открыто</div></div><label class="switch"><input id="autoclickToggle" type="checkbox"><span class="slider"></span></label></div>
+      </div>
       <div class="section-title">Общие</div>
-      <div class="settings-box glass"><div class="settings-row"><div class="sr-body"><div class="sr-title">Отображение CPS</div><div class="sr-desc">Показывать скорость кликов в шапке</div></div><label class="switch"><input id="cpsToggle" type="checkbox" checked><span class="slider"></span></label></div></div>
+      <div class="settings-box glass">
+        <div class="settings-row"><div class="sr-body"><div class="sr-title">Отображение CPS</div><div class="sr-desc">Показывать скорость кликов в шапке</div></div><label class="switch"><input id="cpsToggle" type="checkbox" checked><span class="slider"></span></label></div>
+      </div>
+      <div class="section-title">Аккаунт</div>
+      <div class="settings-box glass account-settings">
+        <div class="settings-row"><div class="sr-body"><div class="sr-title" id="settingsAccountName">Игрок</div><div class="sr-desc">Текущий аккаунт HLTV CLICKER</div></div><button id="logoutBtn" class="btn primary" type="button">Выйти</button></div>
+      </div>
     </section>
 
     <!-- RATING -->
@@ -646,68 +686,55 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
 
     <!-- ADMIN -->
     <section class="tab-panel" id="panel-admin">
-      <div class="section-title">Управление игроками</div>
-      <div id="adminPlayers"><div class="empty">Нажми «Обновить список»</div></div>
-      <button class="btn full" onclick="adminLoadPlayers()">↻ Обновить список игроков</button>
-
-      <div class="section-title">Создать промокод</div>
-      <div class="admin-box glass">
-        <input id="promoNewCode" placeholder="Промокод (например HLTV2027)" maxlength="32">
-        <input id="promoNewReward" type="number" min="1" placeholder="Награда в монетах">
-        <input id="promoNewLimit" type="number" min="0" placeholder="Лимит активаций (0 — без лимита)">
-        <button class="btn primary full" onclick="adminCreatePromo()">🎁 Создать промокод</button>
+      <div class="admin-subtabs" role="tablist">
+        <button class="active" data-admin-panel="players" type="button">👥 Игроки</button>
+        <button data-admin-panel="achievements" type="button">🎖 Достижения</button>
+        <button data-admin-panel="teams" type="button">🛡 Команды</button>
+        <button data-admin-panel="promos" type="button">🎁 Промокоды</button>
+        <button data-admin-panel="quests" type="button">📅 Задания</button>
       </div>
-      <div id="adminPromoList"></div>
-
-      <div class="section-title">Добавить достижение</div>
-      <div class="admin-box glass">
-        <input id="achNewTitle" placeholder="Название достижения">
-        <input id="achNewDesc" placeholder="Описание / условие">
-        <select id="achNewField"><option value="clicks">Клики</option><option value="earned">Заработанные монеты</option><option value="upgrades">Улучшения</option><option value="buys">Покупки команд</option></select><input id="achNewGoal" type="number" min="1" placeholder="Цель выполнения"><input id="achNewReward" type="number" min="0" placeholder="Награда в монетах">
-        <button class="btn full" onclick="adminCreateAchievement()">🎖 Добавить достижение</button>
+      <div class="admin-subpanel active" id="admin-panel-players">
+        <div class="section-title">Игроки</div><div id="adminPlayers"><div class="empty">Нажми «Обновить список»</div></div>
+        <button class="btn full" onclick="adminLoadPlayers()">↻ Обновить список игроков</button>
+        <div class="section-title">Выдать монеты</div><div class="admin-box glass"><input id="adminCoins" type="number" placeholder="Сумма монет" min="0"><button class="btn primary full" onclick="adminGiveCoins()">💰 Выдать монеты</button></div>
       </div>
-      <div id="adminAchievementList"></div>
-
-      <div class="section-title">Добавить ежедневное задание</div>
-      <div class="admin-box glass">
-        <input id="questNewTitle" placeholder="Название задания">
-        <input id="questNewDesc" placeholder="Условие (например, сделай 100 кликов)">
-        <select id="questNewField"><option value="clicks">Количество кликов</option><option value="earned">Заработанные монеты</option><option value="upgrades">Улучшения</option><option value="buys">Покупки команд</option></select>
-        <input id="questNewGoal" type="number" min="1" placeholder="Цель">
-        <input id="questNewReward" type="number" min="0" placeholder="Награда в монетах">
-        <button class="btn full" onclick="adminCreateQuest()">📅 Добавить задание</button>
-      </div>
-      <div id="adminQuestList"></div>
-      <div class="section-title">Выдать монеты</div>
-      <div class="admin-box glass">
-        <input id="adminCoins" type="number" placeholder="Сумма монет" min="0">
-        <button class="btn primary full" onclick="adminGiveCoins()">💰 Выдать монеты</button>
-      </div>
-
-      <div class="section-title">Добавить команду</div>
-      <div class="admin-box glass">
-        <div class="row2">
-          <input id="ntTag" placeholder="Тег (NAVI)" maxlength="6">
-          <input id="ntName" placeholder="Название">
+      <div class="admin-subpanel" id="admin-panel-achievements">
+        <div class="section-title">Все достижения</div><div id="adminAchievementList"><div class="empty">Загрузка…</div></div>
+        <div class="section-title">Добавить достижение</div><div class="admin-box glass">
+          <input id="achNewTitle" placeholder="Название достижения"><input id="achNewDesc" placeholder="Описание / условие">
+          <select id="achNewField"><option value="clicks">Клики</option><option value="earned">Заработанные монеты</option><option value="upgrades">Улучшения</option><option value="buys">Покупки команд</option></select>
+          <input id="achNewGoal" type="number" min="1" placeholder="Цель выполнения"><input id="achNewReward" type="number" min="0" placeholder="Награда в монетах">
+          <button class="btn full" onclick="adminCreateAchievement()">🎖 Добавить достижение</button>
         </div>
-        <select id="ntRarity">
-          <option value="common">Обычная</option>
-          <option value="rare">Редкая</option>
-          <option value="epic">Эпическая</option>
-          <option value="legendary">Легендарная</option>
-          <option value="mythic">Мифическая</option>
-        </select>
-        <div class="row3">
-          <input id="ntCost" type="number" placeholder="Цена" min="0">
-          <input id="ntClick" type="number" step="0.1" placeholder="Клик" min="0">
-          <input id="ntAuto" type="number" step="0.1" placeholder="Авто/сек" min="0">
-        </div>
-        <button class="btn green full" onclick="adminAddTeam()">➕ Добавить команду</button>
       </div>
-
-      <div class="section-title">Все команды</div>
-      <div id="adminTeamList"></div>
-
+      <div class="admin-subpanel" id="admin-panel-teams">
+        <div class="section-title">Все команды</div><div id="adminTeamList"></div>
+        <div class="section-title">Добавить команду</div><div class="admin-box glass">
+          <div class="row2"><input id="ntTag" placeholder="Тег (NAVI)" maxlength="6"><input id="ntName" placeholder="Название"></div>
+          <select id="ntRarity"><option value="common">Обычная</option><option value="rare">Редкая</option><option value="epic">Эпическая</option><option value="legendary">Легендарная</option><option value="mythic">Мифическая</option></select>
+          <div class="row3"><input id="ntCost" type="number" placeholder="Цена" min="0"><input id="ntClick" type="number" step="0.1" placeholder="Клик" min="0"><input id="ntAuto" type="number" step="0.1" placeholder="Авто/сек" min="0"></div>
+          <button class="btn green full" onclick="adminAddTeam()">➕ Добавить команду</button>
+        </div>
+      </div>
+      <div class="admin-subpanel" id="admin-panel-promos">
+        <div class="section-title">Создать промокод</div><div class="admin-box glass">
+          <input id="promoNewCode" placeholder="Промокод (например HLTV2027)" maxlength="32">
+          <select id="promoNewType"><option value="coins">Награда: монеты</option><option value="team">Награда: случайная команда</option></select>
+          <div id="promoCoinFields"><input id="promoNewReward" type="number" min="1" placeholder="Количество монет"></div>
+          <div id="promoTeamFields" style="display:none"><select id="promoNewRarity"><option value="common">Обычная команда</option><option value="rare">Редкая команда</option><option value="epic">Эпическая команда</option><option value="legendary">Легендарная команда</option><option value="mythic">Мифическая команда</option></select></div>
+          <input id="promoNewLimit" type="number" min="0" placeholder="Лимит активаций (0 — без лимита)">
+          <button class="btn primary full" onclick="adminCreatePromo()">🎁 Создать промокод</button>
+        </div><div id="adminPromoList"></div>
+      </div>
+      <div class="admin-subpanel" id="admin-panel-quests">
+        <div class="section-title">Ежедневные задания</div><div id="adminQuestList"></div>
+        <div class="section-title">Добавить ежедневное задание</div><div class="admin-box glass">
+          <input id="questNewTitle" placeholder="Название задания"><input id="questNewDesc" placeholder="Условие (например, сделай 100 кликов)">
+          <select id="questNewField"><option value="clicks">Количество кликов</option><option value="earned">Заработанные монеты</option><option value="upgrades">Улучшения</option><option value="buys">Покупки команд</option></select>
+          <input id="questNewGoal" type="number" min="1" placeholder="Цель"><input id="questNewReward" type="number" min="0" placeholder="Награда в монетах">
+          <button class="btn full" onclick="adminCreateQuest()">📅 Добавить задание</button>
+        </div>
+      </div>
       <div class="danger"><button id="resetBtn">СБРОСИТЬ ПРОГРЕСС</button></div>
     </section>
   </main>
@@ -1141,31 +1168,17 @@ function adminDeleteTeam(id){
   toast('Команда удалена', 'bad');
 }
 
-function renderAdmin(){
-  if (!state.adminUnlocked) return;
-  const list = $('adminTeamList');
-  const teams = allTeams();
-  if (!teams.length){
-    list.innerHTML = '<div class="empty">Список команд пуст.</div>';
-    return;
-  }
-  list.innerHTML = teams.map(t => {
-    const R = RARITY[t.rarity] || RARITY.common;
-    const custom = (state.customTeams || []).some(c => c.id === t.id);
-    const owned = isOwned(t.id);
-    return `<div class="admin-row glass" style="--rc:${R.color}">
-      <div class="tc-logo small" style="background:${R.grad};border-color:${R.color}">${esc(t.tag)}</div>
-      <div class="ar-info">
-        <div class="ar-name">${esc(t.name)}${custom ? '<span class="mini-tag">CUSTOM</span>' : ''}</div>
-        <div class="ar-meta">
-          ${R.name} · цена ${fmt(t.cost)} · клик +${fmt(t.click)} · авто ${fmt(t.auto)}/с
-          ${owned ? '· <span style="color:var(--green)">куплена</span>' : ''}
-        </div>
-      </div>
-      <button class="btn del" onclick="adminDeleteTeam('${t.id}')">🗑</button>
-    </div>`;
-  }).join('');
+function renderAdmin(){ if(!state.adminUnlocked)return; }
+function switchAdminPanel(name){
+  document.querySelectorAll('.admin-subtabs button').forEach(b=>b.classList.toggle('active',b.dataset.adminPanel===name));
+  document.querySelectorAll('.admin-subpanel').forEach(p=>p.classList.toggle('active',p.id==='admin-panel-'+name));
+  if(name==='players')adminLoadPlayers();
+  if(name==='achievements')adminLoadContent('achievements');
+  if(name==='teams')adminLoadContent('teams');
+  if(name==='promos')adminLoadContent('promos');
+  if(name==='quests')adminLoadContent('quests');
 }
+
 
 /* =========================================================
    РЕНДЕР
@@ -1412,7 +1425,8 @@ function updateQuestBadge(){
 }
 
 function renderAchievements(){
-  const builtIn = ACHIEVEMENTS.map(a => {
+  const hiddenAchievements = new Set(state.hiddenAchievementIds || []);
+  const builtIn = ACHIEVEMENTS.filter(a => !hiddenAchievements.has(String(a.id))).map(a => {
     const on = !!state.achievements[a.id];
     return `<div class="ach ${on ? 'on' : ''}"><div class="a-ico">${a.icon}</div><div class="a-body"><div class="a-name">${esc(a.name)}</div><div class="a-desc">${esc(a.desc)}</div></div><div class="a-rew">${on ? '✔' : '+' + fmt(a.reward) + ' 🪙'}</div></div>`;
   }).join('');
@@ -1530,6 +1544,19 @@ function initThemes(){
   const box=$('themeOptions');if(box&&!box.dataset.bound){box.dataset.bound='1';box.addEventListener('click',e=>{const btn=e.target.closest('[data-theme-choice]');if(btn)applyTheme(btn.dataset.themeChoice);});}
 }
 
+let autoclickTimer=null;
+function setAutoclick(enabled){
+  if(autoclickTimer){clearInterval(autoclickTimer);autoclickTimer=null;}
+  try{localStorage.setItem('hltv_autoclick',''+(enabled?1:0));}catch(e){}
+  if(enabled && onlineReady){autoclickTimer=setInterval(()=>{if(document.visibilityState==='visible'&&onlineReady)queueClick();},200);}
+}
+function initAutoclick(){
+  const toggle=$('autoclickToggle');if(!toggle)return;
+  let enabled=false;try{enabled=localStorage.getItem('hltv_autoclick')==='1';}catch(e){}
+  toggle.checked=enabled;
+  if(!toggle.dataset.bound){toggle.dataset.bound='1';toggle.addEventListener('change',()=>{setAutoclick(toggle.checked);toast(toggle.checked?'Автоматизация ввода включена · 5 CPS':'Автоматизация ввода отключена',toggle.checked?'good':'bad');});}
+  if(enabled&&onlineReady&&!autoclickTimer)setAutoclick(true);
+}
 function initCpsToggle(){
   const toggle=$('cpsToggle'); if(!toggle)return;
   let enabled=true; try{enabled=localStorage.getItem('hltv_show_cps')!=='0';}catch(e){}
@@ -1558,9 +1585,9 @@ function switchTab(name){
   if (name === 'quests') renderQuests();
   if (name === 'achievements') renderAchievements();
   if (name === 'promo') renderPromoHistory();
-  if (name === 'settings') initCpsToggle();
+  if (name === 'settings'){initCpsToggle();initAutoclick();}
   if (name === 'rating') loadLeaderboard();
-  if (name === 'admin'){renderAdmin();adminLoadPlayers();}
+  if (name === 'admin'){switchAdminPanel('players');adminLoadPlayers();}
 
   setTimeout(updateTabScrollHint, 200);
 }
@@ -1669,7 +1696,7 @@ function friendlyError(error, action=''){
 
 function authMessage(message, bad=true){ const el=document.getElementById('authError'); el.textContent=bad&&message?friendlyError(message,'auth'):message||''; el.style.color=bad?'#ff7182':'#2ee88a'; }
 function showAuth(){document.getElementById('authGate').style.display='flex';document.getElementById('gameApp').style.display='none';}
-function showGame(){document.getElementById('authGate').style.display='none';document.getElementById('gameApp').style.display='';document.getElementById('accountBar').style.display='block';document.getElementById('accountName').textContent='Игрок: '+(hltvUser?.user_metadata?.nickname||'Игрок');}
+function showGame(){document.getElementById('authGate').style.display='none';document.getElementById('gameApp').style.display='';const name=document.getElementById('settingsAccountName');if(name)name.textContent='Игрок: '+(hltvUser?.user_metadata?.nickname||'Игрок');}
 async function gameApi(action,payload={},retry=true){
   const {data:{session}}=await hltvSupabase.auth.getSession();
   if(!session) throw new Error('Сессия истекла. Войди снова.');
@@ -1722,9 +1749,9 @@ async function activatePromo(){const code=($('promoInput').value||'').trim().toL
 async function adminGiveCoins(){const amount=Number($('adminCoins').value);if(!amount||amount<=0){toast('Введи корректную сумму','bad');return;}try{const r=await gameApi('admin_give_coins',{amount});$('adminCoins').value='';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
 async function adminAddTeam(){
   const payload={tag:$('ntTag').value.trim(),name:$('ntName').value.trim(),rarity:$('ntRarity').value,cost:Number($('ntCost').value)||0,click:Number($('ntClick').value)||0,auto:Number($('ntAuto').value)||0};
-  try{const r=await gameApi('admin_add_team',payload);$('ntTag').value=$('ntName').value='';$('ntCost').value=$('ntClick').value=$('ntAuto').value='';$('ntRarity').value='common';applyRemoteState(r);toast(r.message,'good');}catch(e){toast(friendlyError(e, 'action'),'bad');}
+  try{const r=await gameApi('admin_add_team',payload);$('ntTag').value=$('ntName').value='';$('ntCost').value=$('ntClick').value=$('ntAuto').value='';$('ntRarity').value='common';applyRemoteState(r);toast(r.message,'good');await adminLoadContent('teams');}catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
-async function adminDeleteTeam(id){if(!confirm('Удалить команду «'+(teamById(id)?.name||id)+'»?'))return;try{const r=await gameApi('admin_delete_team',{id});applyRemoteState(r);toast(r.message,'good');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
+async function adminDeleteTeam(id){if(!confirm('Удалить команду «'+(teamById(id)?.name||id)+'» для всех игроков?'))return;try{const r=await gameApi('admin_delete_team',{id});applyRemoteState(r);toast(r.message,'good');await adminLoadContent('teams');}catch(e){toast(friendlyError(e, 'action'),'bad');}}
 
 async function adminAction(action,payload={}){return await gameApi(action,payload);}
 async function adminLoadPlayers(){
@@ -1732,15 +1759,28 @@ async function adminLoadPlayers(){
   catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
 async function adminCreatePromo(){
-  try{const r=await adminAction('admin_create_promo',{code:$('promoNewCode').value,reward:Number($('promoNewReward').value),limit:Number($('promoNewLimit').value)||0});toast(r.message,'good');$('promoNewCode').value=$('promoNewReward').value=$('promoNewLimit').value='';await refreshRemoteState(true);}
+  const type=$('promoNewType').value;
+  const payload={code:$('promoNewCode').value,type, reward:type==='coins'?Number($('promoNewReward').value):0, teamRarity:$('promoNewRarity').value, limit:Number($('promoNewLimit').value)||0};
+  try{const r=await adminAction('admin_create_promo',payload);toast(r.message,'good');$('promoNewCode').value=$('promoNewReward').value=$('promoNewLimit').value='';await adminLoadContent('promos');}
   catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
+async function adminLoadContent(kind){
+  const target=kind==='achievements'?'adminAchievementList':kind==='teams'?'adminTeamList':kind==='promos'?'adminPromoList':'adminQuestList';
+  const box=$(target);if(!box)return;box.innerHTML='<div class="empty">Загрузка…</div>';
+  try{const r=await adminAction('admin_list_content',{kind});
+    if(kind==='achievements')box.innerHTML=(r.items||[]).map(a=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(a.title||a.name)}</div><div class="ar-meta">${esc(a.description||a.rarity||'Достижение')} · ${a.source==='builtin'?'Стандартное':'Добавлено администратором'}</div></div><button class="btn del" onclick="adminDeleteAchievement('${esc(String(a.key))}','${esc(a.source)}')">🗑</button></div>`).join('')||'<div class="empty">Достижений нет</div>';
+    if(kind==='teams')box.innerHTML=(r.items||[]).map(t=>`<div class="admin-row glass"><div class="tc-logo small">${esc(t.tag)}</div><div class="ar-info"><div class="ar-name">${esc(t.name)}</div><div class="ar-meta">${esc(t.rarity)} · клик +${fmt(t.click)} · авто ${fmt(t.auto)}/с</div></div><button class="btn del" onclick="adminDeleteTeam('${esc(t.id)}')">🗑</button></div>`).join('')||'<div class="empty">Команд нет</div>';
+    if(kind==='promos')box.innerHTML=(r.items||[]).map(x=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(x.code)}</div><div class="ar-meta">${x.reward_type==='team'?'Команда: '+esc(x.team_rarity):fmt(x.reward)+' монет'} · ${x.activations}/${x.activation_limit||'∞'}</div></div></div>`).join('')||'<div class="empty">Промокодов пока нет</div>';
+    if(kind==='quests')box.innerHTML=(r.items||[]).map(x=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(x.title)}</div><div class="ar-meta">${esc(x.description)} · цель ${fmt(x.goal)} · награда ${fmt(x.reward)}</div></div></div>`).join('')||'<div class="empty">Заданий пока нет</div>';
+  }catch(e){box.innerHTML='<div class="empty">Не удалось загрузить список. Повторите попытку позже.</div>';}
+}
+async function adminDeleteAchievement(key,source){if(!confirm('Удалить это достижение для всех игроков?'))return;try{const r=await adminAction('admin_delete_achievement',{key,source});toast(r.message,'good');await adminLoadContent('achievements');await refreshRemoteState(true);}catch(e){toast(friendlyError(e,'action'),'bad');}}
 async function adminCreateAchievement(){
-  try{const r=await adminAction('admin_create_achievement',{title:$('achNewTitle').value,description:$('achNewDesc').value,field:$('achNewField').value,goal:Number($('achNewGoal').value),reward:Number($('achNewReward').value)||0});toast(r.message,'good');$('achNewTitle').value=$('achNewDesc').value=$('achNewGoal').value=$('achNewReward').value='';await refreshRemoteState(true);}
+  try{const r=await adminAction('admin_create_achievement',{title:$('achNewTitle').value,description:$('achNewDesc').value,field:$('achNewField').value,goal:Number($('achNewGoal').value),reward:Number($('achNewReward').value)||0});toast(r.message,'good');$('achNewTitle').value=$('achNewDesc').value=$('achNewGoal').value=$('achNewReward').value='';await refreshRemoteState(true);await adminLoadContent('achievements');}
   catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
 async function adminCreateQuest(){
-  try{const r=await adminAction('admin_create_quest',{title:$('questNewTitle').value,description:$('questNewDesc').value,field:$('questNewField').value,goal:Number($('questNewGoal').value),reward:Number($('questNewReward').value)||0});toast(r.message,'good');$('questNewTitle').value=$('questNewDesc').value=$('questNewGoal').value=$('questNewReward').value='';await refreshRemoteState(true);}
+  try{const r=await adminAction('admin_create_quest',{title:$('questNewTitle').value,description:$('questNewDesc').value,field:$('questNewField').value,goal:Number($('questNewGoal').value),reward:Number($('questNewReward').value)||0});toast(r.message,'good');$('questNewTitle').value=$('questNewDesc').value=$('questNewGoal').value=$('questNewReward').value='';await refreshRemoteState(true);await adminLoadContent('quests');}
   catch(e){toast(friendlyError(e, 'action'),'bad');}
 }
 async function loadLeaderboard(){
@@ -1783,9 +1823,13 @@ async function init(){
   }
   try{const r=await gameApi('get_state');state=r.state;ensureActive();onlineReady=true;}
   catch(e){renderAll();toast(friendlyError(e,'get_state'),'bad');return;}
-  checkDailyReset();renderAll();
+  checkDailyReset();renderAll();initAutoclick();
   $('resetBtn').addEventListener('click',async()=>{if(!confirm('Точно сбросить весь прогресс? Это действие необратимо.'))return;try{const r=await gameApi('reset_progress');applyRemoteState(r);toast('Прогресс сброшен','bad');switchTab('game');}catch(e){toast(friendlyError(e, 'action'),'bad');}});
   $('promoInput').addEventListener('keydown',e=>{if(e.key==='Enter')activatePromo();});
+  $('logoutBtn').addEventListener('click',async()=>{if(!confirm('Выйти из аккаунта?'))return;setAutoclick(false);await hltvSupabase.auth.signOut();location.reload();});
+  document.querySelectorAll('[data-admin-panel]').forEach(b=>b.addEventListener('click',()=>switchAdminPanel(b.dataset.adminPanel)));
+  $('promoNewType').addEventListener('change',()=>{const team=$('promoNewType').value==='team';$('promoTeamFields').style.display=team?'block':'none';$('promoCoinFields').style.display=team?'none':'block';});
+  initAutoclick();
   setInterval(tick,15000);setInterval(refreshClickSpeed,150);setTimeout(updateTabScrollHint,300);
 }
 async function afterOnlineLogin(){

@@ -178,9 +178,9 @@ Deno.serve(async (req) => {
       ]);
       if(he||be||ce) return json({error:'Не удалось загрузить достижения'},500);
       const hiddenIds=new Set((hiddenRows||[]).map((x:any)=>x.achievement_key));
-      const built=(builtRows||[]).filter((a:any)=>!hiddenIds.has(String(a.achievement_key))).map((a:any)=>({key:String(a.achievement_key),title:a.title,description:a.description,source:'builtin'}));
+      const builtinAchievements=(builtRows||[]).filter((a:any)=>!hiddenIds.has(String(a.achievement_key))).map((a:any)=>({key:String(a.achievement_key),title:a.title,description:a.description,source:'builtin'}));
       const added=(custom||[]).map((a:any)=>({key:String(a.id),title:a.title,description:a.description,source:'custom'}));
-      return json({items:[...built,...added]});
+      return json({items:[...builtinAchievements,...added]});
     }
     if(kind==='teams') {
       const [{data:hiddenRows,error:he},{data:custom,error:ce}]=await Promise.all([

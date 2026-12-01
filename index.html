@@ -563,7 +563,7 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
 <div class="app" id="gameApp" style="display:none">
 
   <header class="topbar">
-    <div class="logo">HLTV<span> CLICKER</span></div>
+    <div class="logo">HLTV<span> CLICKER</span><small>ONLINE · VERSION 2.0</small></div>
     <div class="stats">
       <div class="stat"><span class="ico">🪙</span><b id="hCoins">0</b></div>
       <div class="stat sub"><span class="ico">⚡</span><b id="hCps">0</b><span>монет/с</span></div>
@@ -818,6 +818,10 @@ function allTeams(){
   const deleted = state.deletedTeams || [];
   const base = BASE_TEAMS.filter(t => !deleted.includes(t.id));
   return base.concat(state.customTeams || []);
+}
+const TEAM_RARITY_ORDER = { common:0, rare:1, epic:2, legendary:3, mythic:4 };
+function sortTeamsByRarity(teams){
+  return [...teams].sort((a,b) => (TEAM_RARITY_ORDER[a.rarity] ?? 99) - (TEAM_RARITY_ORDER[b.rarity] ?? 99));
 }
 function teamById(id){ return allTeams().find(t => t.id === id); }
 function isOwned(id){ return !!state.teams[id]; }
@@ -1147,7 +1151,6 @@ function renderActiveCard(){
   if (!t){
     card.style.setProperty('--glow', 'rgba(var(--accent-rgb),.2)');
     card.style.borderColor = 'var(--line-strong)';
-    $('ccLogo').replaceChildren();
     $('ccLogo').textContent = '?';
     $('ccLogo').style.background = 'linear-gradient(135deg,#3a2026,#1a1014)';
     $('ccLogo').style.borderColor = 'rgba(var(--accent-rgb),.3)';
@@ -1161,21 +1164,9 @@ function renderActiveCard(){
   card.style.borderColor = R.color + '66';
 
   const logo = $('ccLogo');
-  logo.replaceChildren();
+  logo.textContent = t.tag;
   logo.style.background = R.grad;
   logo.style.borderColor = R.color;
-  if (t.image_url) {
-    const img = document.createElement('img');
-    img.src = t.image_url;
-    img.alt = t.name + ' — аватар команды';
-    img.loading = 'eager';
-    img.decoding = 'async';
-    img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:inherit;position:relative;z-index:1';
-    img.onerror = () => { img.remove(); logo.textContent = t.tag; };
-    logo.appendChild(img);
-  } else {
-    logo.textContent = t.tag;
-  }
 
   $('ccName').textContent = t.name;
   $('ccLevel').textContent = 'Уровень ' + state.teams[t.id].level;
@@ -1184,7 +1175,7 @@ function renderActiveCard(){
 
 function renderShop(){
   const list = $('shopList');
-  const avail = allTeams().filter(t => !isOwned(t.id));
+  const avail = sortTeamsByRarity(allTeams().filter(t => !isOwned(t.id)));
 
   if (!avail.length){
     list.innerHTML = '<div class="empty">🏆 Все команды уже в твоей коллекции!<br>Прокачивай их во вкладке «Улучшение».</div>';
@@ -1219,7 +1210,7 @@ function renderShop(){
 
 function renderCollection(){
   const list = $('collectionList');
-  const owned = allTeams().filter(t => isOwned(t.id));
+  const owned = sortTeamsByRarity(allTeams().filter(t => isOwned(t.id)));
 
   if (!owned.length){
     list.innerHTML = '<div class="empty">Коллекция пуста. Купи первую команду в магазине.</div>';
@@ -1291,7 +1282,7 @@ function renderUpgrade(){
   }
 
   const list = $('upgradeList');
-  const owned = allTeams().filter(x => isOwned(x.id));
+  const owned = sortTeamsByRarity(allTeams().filter(x => isOwned(x.id)));
   if (!owned.length){
     list.innerHTML = '<div class="empty">Нет купленных команд.</div>';
     return;
@@ -1328,8 +1319,8 @@ function renderUpgrade(){
 }
 
 function questReward(q){
-  const scale = 1 + state.lifetimeEarned / 150000;
-  return Math.floor(q.reward * scale);
+  // Награда за задание фиксированная и не растёт вместе с lifetimeEarned.
+  return Math.max(0, Math.floor(Number(q.reward) || 0));
 }
 
 function renderQuests(){
@@ -1703,7 +1694,7 @@ async function adminLoadContent(kind){
   const box=$(target);if(!box)return;box.innerHTML='<div class="empty">Загрузка…</div>';
   try{const r=await adminAction('admin_list_content',{kind});
     if(kind==='achievements')box.innerHTML=(r.items||[]).map(a=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(a.title||a.name)}</div><div class="ar-meta">${esc(a.description||a.rarity||'Достижение')} · ${a.source==='builtin'?'Стандартное':'Добавлено администратором'}</div></div><button class="btn del" onclick="adminDeleteAchievement('${esc(String(a.key))}','${esc(a.source)}')">🗑</button></div>`).join('')||'<div class="empty">Достижений нет</div>';
-    if(kind==='teams')box.innerHTML=(r.items||[]).map(t=>`<div class="admin-row glass"><div class="tc-logo small">${t.image_url?`<img src="${esc(t.image_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc(t.tag)}</div><div class="ar-info"><div class="ar-name">${esc(t.name)}</div><div class="ar-meta">${esc(t.rarity)} · клик +${fmt(t.click)} · авто ${fmt(t.auto)}/с</div><label class="btn ghost" style="display:inline-flex;margin-top:6px">🖼 ${t.image_url?'Заменить аватар':'Добавить аватар'}<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="adminUploadTeamImage('${esc(t.id)}',this)"></label></div><button class="btn del" onclick="adminDeleteTeam('${esc(t.id)}')">🗑</button></div>`).join('')||'<div class="empty">Команд нет</div>';
+    if(kind==='teams')box.innerHTML=sortTeamsByRarity(r.items||[]).map(t=>`<div class="admin-row glass"><div class="tc-logo small">${t.image_url?`<img src="${esc(t.image_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc(t.tag)}</div><div class="ar-info"><div class="ar-name">${esc(t.name)}</div><div class="ar-meta">${esc(t.rarity)} · клик +${fmt(t.click)} · авто ${fmt(t.auto)}/с</div><label class="btn ghost" style="display:inline-flex;margin-top:6px">🖼 ${t.image_url?'Заменить аватар':'Добавить аватар'}<input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="adminUploadTeamImage('${esc(t.id)}',this)"></label></div><button class="btn del" onclick="adminDeleteTeam('${esc(t.id)}')">🗑</button></div>`).join('')||'<div class="empty">Команд нет</div>';
     if(kind==='promos')box.innerHTML=(r.items||[]).map(x=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(x.code)}</div><div class="ar-meta">${x.reward_type==='team'?'Команда: '+esc(x.team_rarity):fmt(x.reward)+' монет'} · ${x.activations}/${x.activation_limit||'∞'}</div></div></div>`).join('')||'<div class="empty">Промокодов пока нет</div>';
     if(kind==='quests')box.innerHTML=(r.items||[]).map(x=>`<div class="admin-row glass"><div class="ar-info"><div class="ar-name">${esc(x.title)}</div><div class="ar-meta">${esc(x.description)} · цель ${fmt(x.goal)} · награда ${fmt(x.reward)}</div></div></div>`).join('')||'<div class="empty">Заданий пока нет</div>';
   }catch(e){box.innerHTML='<div class="empty">Не удалось загрузить список. Повторите попытку позже.</div>';}
@@ -1771,7 +1762,7 @@ async function afterOnlineLogin(){
   if(error){showAuth();authMessage('Не удалось загрузить профиль. Попробуйте войти позже.');return;}
   hltvUser.user_metadata=Object.assign({},hltvUser.user_metadata,{nickname:profile.nickname});
   if(profile.must_change_password){showAuth();document.getElementById('authLoginFields').style.display='none';document.getElementById('authChangeFields').style.display='block';authMessage('Администратор выдал временный пароль. Установи постоянный пароль.',false);return;}
-  showGame();await init();toast('Добро пожаловать в HLTV CLICKER!','good');
+  showGame();await init();
 }
 async function bootOnline(){
   const cfg=window.HLTV_SUPABASE_CONFIG||{};

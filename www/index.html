@@ -566,7 +566,7 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(var(--accent-rgb),.2
 <div class="app" id="gameApp" style="display:none">
 
   <header class="topbar">
-    <div class="logo">HLTV<span> CLICKER</span><small>ONLINE · VERSION 2.0</small></div>
+    <div class="logo">HLTV<span> CLICKER</span></div>
     <div class="stats">
       <div class="stat"><span class="ico">🪙</span><b id="hCoins">0</b></div>
       <div class="stat sub"><span class="ico">⚡</span><b id="hCps">0</b><span>монет/с</span></div>
@@ -857,9 +857,9 @@ function clickValue(){
   return t ? teamClick(t) : 0;
 }
 function autoIncome(){
-  let s = 0;
-  for (const t of allTeams()) if (isOwned(t.id)) s += teamAuto(t);
-  return s;
+  // Авто-доход даёт только выбранная активная команда.
+  const t = activeTeam();
+  return t ? teamAuto(t) : 0;
 }
 function upgradeCost(t){
   const base = Math.max(60, t.cost * 0.35);
@@ -1645,14 +1645,17 @@ let pendingClicks = 0;
 let clickFlushTimer = null;
 const recentClickTimes=[];
 function recordClickSpeed(){
-  const now=Date.now(); recentClickTimes.push(now);
-  while(recentClickTimes.length && recentClickTimes[0]<now-1000) recentClickTimes.shift();
+  const now=Date.now();
+  while(recentClickTimes.length && recentClickTimes[0]<=now-1000) recentClickTimes.shift();
+  if(recentClickTimes.length>=35) return false;
+  recentClickTimes.push(now);
   const el=document.getElementById('hClickCps');
   if(el) el.textContent=String(recentClickTimes.length);
+  return true;
 }
 function refreshClickSpeed(){
   const now=Date.now();
-  while(recentClickTimes.length && recentClickTimes[0]<now-1000) recentClickTimes.shift();
+  while(recentClickTimes.length && recentClickTimes[0]<=now-1000) recentClickTimes.shift();
   const el=document.getElementById('hClickCps');
   if(el) el.textContent=String(recentClickTimes.length);
 }
@@ -1664,9 +1667,10 @@ function friendlyError(error, action=''){
   // Player-facing promo messages: never expose database or Edge Function details.
   if(action==='activate_promo'){
     if(/уже использован|already.*used|already redeemed/.test(raw)) return 'Этот промокод уже использован';
-    if(/законч|исчерпан|activation.?limit|no activations|inactive|отключён/.test(raw)) return 'Промокод закончился';
+    if(/закончились активации|закончились активац|activation.?limit|no activations|лимит активац/.test(raw)) return 'У промокода закончились активации';
     if(/не существует|не найден|not found|does not exist/.test(raw)) return 'Промокод не существует';
-    return 'Повторите попытку позже';
+    if(/не активен|inactive|отключён/.test(raw)) return 'Промокод не активен';
+    return 'Не удалось проверить промокод. Попробуй позже.';
   }
   if(/session.*expired|jwt|unauthorized|401/.test(raw)) return 'Сессия завершилась. Войдите в аккаунт заново.';
   if(/изменился в другом запросе/.test(raw)) return 'Прогресс обновляется. Повторите действие.';
@@ -1711,19 +1715,23 @@ async function refreshRemoteState(silent=true){
   finally{refreshBusy=false;}
 }
 function queueClick(){
-  if(!onlineReady)return;
+  if(!onlineReady||!recordClickSpeed())return;
   pendingClicks++;
-  recordClickSpeed();
   const t=activeTeam(); if(t){const r=$('clickCard').getBoundingClientRect();spawnFloat(r.width/2+(Math.random()*46-23),r.height/2,'+'+fmt(clickValue()));}
-  if(!clickFlushTimer)clickFlushTimer=setTimeout(flushClicks,350);
+  // One network request per second with up to 35 clicks in a single batch.
+  if(!clickFlushTimer)clickFlushTimer=setTimeout(flushClicks,1000);
 }
 async function flushClicks(){
   clickFlushTimer=null;
   if(!pendingClicks||!onlineReady)return;
-  const count=Math.min(20,pendingClicks);pendingClicks-=count;
-  try{const r=await gameApi('click_batch',{count});applyRemoteState(r);if(r.message)toast(r.message,'bad');}
-  catch(e){pendingClicks+=count;}
-  if(pendingClicks&&!clickFlushTimer)clickFlushTimer=setTimeout(flushClicks,350);
+  const count=Math.min(35,pendingClicks);pendingClicks-=count;
+  try{
+    const r=await gameApi('click_batch',{count});applyRemoteState(r);
+    const accepted=Math.max(0,Math.min(count,Math.floor(Number(r.acceptedClicks??count))));
+    if(accepted<count)pendingClicks+=count-accepted;
+    if(r.message)toast(r.message,'bad');
+  }catch(e){pendingClicks+=count;}
+  if(pendingClicks&&!clickFlushTimer)clickFlushTimer=setTimeout(flushClicks,1000);
 }
 function save(){ /* Progress is persisted by the server after each accepted action. */ }
 function load(){ return state||defaultState(); }

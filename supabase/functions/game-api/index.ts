@@ -29,7 +29,7 @@ function defaultState() {
 function allTeams(s:any) { const hidden=[...(s.deletedTeams||[]),...(s.hiddenTeamIds||[])]; return BASE_TEAMS.filter((t:any)=>!hidden.includes(t.id)).concat(s.customTeams||[]); }
 function maxLevel(s:any) { return Math.max(0,...Object.values(s.teams||{}).map((x:any)=>Number(x.level)||0)); }
 function mult(s:any,t:any) { return 1+0.25*((s.teams[t.id]?.level||1)-1); }
-function autoIncome(s:any) { return allTeams(s).reduce((sum:number,t:any)=>sum+(s.teams[t.id]?t.auto*mult(s,t):0),0); }
+function autoIncome(s:any) { const t=activeTeam(s); return t?t.auto*mult(s,t):0; }
 function hasRarity(s:any,r:string) { return allTeams(s).some((t:any)=>t.rarity===r&&!!s.teams[t.id]); }
 function activeTeam(s:any) { return allTeams(s).find((t:any)=>t.id===s.active&&s.teams[t.id]); }
 function upgradeCost(s:any,t:any) { return Math.ceil(Math.max(60,t.cost*0.35)*Math.pow(1.55,(s.teams[t.id].level||1)-1)); }
@@ -270,18 +270,29 @@ Deno.serve(async (req) => {
   const customQuests=(customQuestRows||[]).map((q:any)=>({...q,goal:Number(q.goal),reward:Number(q.reward)}));
   s.customAchievementClaims=s.customAchievementClaims||{}; s.customQuestClaims=s.customQuestClaims||{};
   const offlineGain=accrue(s);
-  let message=''; let transaction:any=null;
+  let message=''; let transaction:any=null; let acceptedClicks:number|undefined=undefined;
   const team=(id:string)=>allTeams(s).find((t:any)=>t.id===id);
   if(action==='get_state') { /* state accrued above */ }
   else if(action==='click_batch') {
-    // Скорость кликов не ограничивается. Пакет ограничен только техническим
-    // максимумом, чтобы один запрос не мог случайно перегрузить обработчик.
-    const count=Math.max(1,Math.min(1000,Math.floor(Number(body.count)||1)));
-    const accepted=count;
-    const t=activeTeam(s); if(!t) return json({error:'Нет активной команды'},400);
-    const gain=t.click*mult(s,t)*accepted;
-    s.coins+=gain; s.lifetimeEarned+=gain; s.daily.earned+=gain; s.lifetimeClicks+=accepted; s.daily.clicks+=accepted; s.lastClickAt=Date.now();
-    transaction={type:'click',amount:gain,details:{accepted_clicks:accepted}};
+    // Серверный token bucket: максимум 35 кликов/с на аккаунт,
+    // независимо от клиента и количества устройств.
+    const requested=Math.max(1,Math.min(35,Math.floor(Number(body.count)||1)));
+    const now=Date.now();
+    const tokenAt=Number(s.clickTokenAt)||now;
+    const storedTokens=Number.isFinite(Number(s.clickTokens))?Number(s.clickTokens):35;
+    const available=Math.min(35,Math.max(0,storedTokens+Math.max(0,now-tokenAt)*35/1000));
+    const accepted=Math.min(requested,Math.floor(available+1e-8));
+    acceptedClicks=accepted;
+    s.clickTokens=available-accepted;
+    s.clickTokenAt=now;
+    if(accepted>0) {
+      const t=activeTeam(s); if(!t) return json({error:'Нет активной команды'},400);
+      const gain=t.click*mult(s,t)*accepted;
+      s.coins+=gain; s.lifetimeEarned+=gain; s.daily.earned+=gain; s.lifetimeClicks+=accepted; s.daily.clicks+=accepted; s.lastClickAt=now;
+      transaction={type:'click',amount:gain,details:{accepted_clicks:accepted}};
+    } else {
+      message='Достигнут лимит 35 кликов в секунду';
+    }
   }
   else if(action==='buy_team') {
     const id=String(body.id||''); const t=team(id);
@@ -320,17 +331,24 @@ Deno.serve(async (req) => {
     if(!p) {
       const {data:customPromo,error:promoError}=await db.from('game_admin_promos').select('code,reward,reward_type,team_rarity,activation_limit,activations,is_active').eq('code',code).maybeSingle();
       if(promoError) return json({error:'Не удалось проверить промокод'},500);
-      if(!customPromo) return json({error:'Промокод не существует'},404);
-      if(!customPromo.is_active || (customPromo.activation_limit>0 && customPromo.activations>=customPromo.activation_limit)) {
-        return json({error:'Промокод закончился'},409);
+      if(!customPromo) return json({error:'Промокод не существует'},200);
+      if(!customPromo.is_active) return json({error:'Промокод не активен'},200);
+      if(customPromo.activation_limit>0 && customPromo.activations>=customPromo.activation_limit) {
+        return json({error:'У промокода закончились активации'},200);
       }
       const {data:redeemed,error:redeemError}=await db.rpc('hltv_redeem_promo',{p_code:code,p_user_id:user.id});
       if(redeemError) return json({error:'Не удалось активировать промокод'},500);
-      if(!redeemed?.ok) return json({error:redeemed?.error||'Промокод закончился'},409);
+      if(!redeemed?.ok) {
+        const redeemMessage=String(redeemed?.error||'');
+        if(/не существует/i.test(redeemMessage)) return json({error:'Промокод не существует'},200);
+        if(/законч|активац|лимит/i.test(redeemMessage)) return json({error:'У промокода закончились активации'},200);
+        if(/уже использован/i.test(redeemMessage)) return json({error:'Этот промокод уже использован'},200);
+        return json({error:'Не удалось активировать промокод'},500);
+      }
       p=redeemed.reward_type==='team'?{type:'team',rarity:redeemed.team_rarity,label:'Случайная команда',custom:true}:{type:'coins',value:Number(redeemed.reward),label:`${redeemed.reward} монет`,custom:true};
     }
-    if(!p) return json({error:'Промокод не существует'},404);
-    if(s.usedPromos[code]) return json({error:'Этот промокод уже использован'},409);
+    if(!p) return json({error:'Промокод не существует'},200);
+    if(s.usedPromos[code]) return json({error:'Этот промокод уже использован'},200);
     s.usedPromos[code]=true;
     if(p.type==='coins') { s.coins+=p.value; s.lifetimeEarned+=p.value; transaction={type:'promo',amount:p.value,details:{code}}; message='Промокод активирован! +'+p.value+' монет'; }
     else if(p.type==='team') {
@@ -437,5 +455,5 @@ Deno.serve(async (req) => {
   const achievementProgress=customAchievements.map((a:any)=>({ ...a, progress:Number(a.field==='clicks'?s.lifetimeClicks:a.field==='earned'?s.lifetimeEarned:s.daily[a.field]||0), unlocked:!!s.customAchievementClaims[String(a.id)] }));
   const questProgress=customQuests.map((q:any)=>({ ...q, progress:Number(s.daily[q.field]||0), claimed:s.customQuestClaims['custom_'+q.id]===s.dailyDate }));
   const achievementCatalogProgress=(achievementCatalog||[]).filter((a:any)=>!hiddenAchievementIds.includes(String(a.achievement_key))).map((a:any)=>({...a,progress:achievementValue(s,String(a.rule)),unlocked:!!s.achievements[String(a.achievement_key)]}));
-  return json({state:s,message,admin:isAdmin,earnedAchievements:[...newlyEarned,...newlyEarnedCustom],leaderboard,achievementCatalog:achievementCatalogProgress,customAchievements:achievementProgress,customQuests:questProgress});
+  return json({state:s,message,admin:isAdmin,acceptedClicks,earnedAchievements:[...newlyEarned,...newlyEarnedCustom],leaderboard,achievementCatalog:achievementCatalogProgress,customAchievements:achievementProgress,customQuests:questProgress});
 });
